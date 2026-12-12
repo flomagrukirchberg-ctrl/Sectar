@@ -1,0 +1,41 @@
+# Kapitel 3 – Teams, Kader, Wechsel
+
+Status: Entwurf (13.12.2026), offene Punkte markiert
+
+## 3.1 Kader
+
+| Punkt | Regel |
+|---|---|
+| Spieler auf dem Feld | 7 |
+| Kader am Spieltag | 14 (7 auf dem Feld, 7 auf der Bank) |
+| Kader in der Saison | höchstens 21 Spieler pro Team |
+
+## 3.2 Wechsel
+
+1. Gewechselt wird **nur in den Pausen zwischen den Runden**. Wann und wie viele pro Pause, entscheidet der Trainer.
+2. Pro Spiel gibt es **insgesamt nur eine begrenzte Zahl an Wechseln** (wie im Fußball). Dadurch kommt immer nur ein Teil der Bankspieler zum Einsatz.
+   - **OFFEN:** 4 oder 5 Wechsel pro Spiel?
+3. **Rückwechsel** sind erlaubt: Ein ausgewechselter Spieler darf später wieder eingewechselt werden.
+   - **OFFEN:** Zählt ein Rückwechsel ebenfalls als Wechsel? (Vorschlag: ja, jeder Spielertausch zählt.)
+4. Die **Rotation in der Rundenmitte** (ein Spieler wechselt die Zone, siehe Kapitel 9) ist **kein Wechsel** und zählt nicht zum Limit.
+
+## 3.3 Zu wenige Spieler
+
+1. Ein Team muss mindestens **4 Spieler** auf dem Feld haben.
+2. Hat ein Team weniger als 4 Spieler (z. B. durch Verletzungen oder Platzverweise) und kann nicht mehr wechseln, wird das Spiel **abgebrochen** und für den Gegner gewertet.
+
+## 3.4 Kapitän
+
+1. Jedes Team hat einen **Kapitän**. Er trägt eine **Kapitänsbinde**.
+2. Der Kapitän **muss immer in der Mittelzone spielen**. Er darf weder bei der Aufstellung noch bei der Rotation in eine andere Zone.
+3. Der Trainer darf den Kapitän **bis zu zweimal pro Spiel** ändern (nur in den Pausen zwischen den Runden). Die Binde geht an den neuen Kapitän, der dann ebenfalls in der Mittelzone spielen muss.
+4. **OFFEN:** Was passiert, wenn der Kapitän ausgewechselt wird oder sich verletzt? (Vorschlag: Die Binde geht an einen anderen Spieler; bei Verletzung zählt das nicht als eine der zwei Änderungen, bei freiwilliger Auswechslung schon.)
+5. Nur der Kapitän darf mit dem Schiedsrichter sprechen.
+
+Hinweis: Regeln wie diese können, wie in echten Sportarten, im Lauf der Jahrzehnte geändert werden.
+
+## 3.5 Trainerteam
+
+1. Pflicht sind mindestens **ein Cheftrainer** und **ein Vizetrainer**.
+2. Weitere Assistenten sind ohne Begrenzung erlaubt. Der Verein bezahlt sie selbst.
+3. Der Cheftrainer bestimmt Aufstellung, Taktik pro Zone, Joker, Rotation, Wechsel und Kapitän. Fällt er aus (z. B. Platzverweis), übernimmt der Vizetrainer.

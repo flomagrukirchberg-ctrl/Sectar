@@ -1,6 +1,6 @@
 # Kapitel 1 – Spielfeld und Ausrüstung
 
-Status: Entwurf (13.12.2026), wartet auf Bestätigung durch Florian
+Status: bestätigt (13.12.2026). Alle Maße sind Startwerte und werden durch Simulation kalibriert.
 
 ## 1.1 Spielort
 
@@ -65,9 +65,12 @@ unten   |        |                               |        |
 |---|---|
 | Höhe der Öffnung über dem Boden | 1,5 m |
 | Innendurchmesser der Öffnung | 50 cm |
+| Tiefe | 70 cm |
 
-4. Der Korb ist rundum geschlossen. Eine Kugel, die gegen den Korb prallt, ist im Spiel und kein Treffer.
-5. Die genauen Maße werden in der Simulation so eingestellt, dass etwa **95–98 % aller Treffer über die Ziellinie** und nur **2–5 % in den Korb** gehen.
+4. Bauform: **gerader Zylinder** mit geschlossenem Boden, **70 cm tief**, innen gepolstert. Die Polsterung dämpft den Aufprall, sodass die schwere Kugel nicht wieder herausspringt.
+5. **Treffer:** Die Kugel muss von oben in den Korb fallen. Ein Treffer zählt, sobald die Kugel **vollständig unter dem oberen Rand** ist (Prüfung durch Sensor im Rand). Springt sie danach wider Erwarten heraus, zählt der Treffer trotzdem.
+6. Eine Kugel, die gegen die Außenseite oder den Rand prallt und nicht hineinfällt, ist im Spiel und kein Treffer.
+7. Die genauen Maße werden in der Simulation so eingestellt, dass etwa **95–98 % aller Treffer über die Ziellinie** und nur **2–5 % in den Korb** gehen.
 
 ## 1.5 Bänke
 

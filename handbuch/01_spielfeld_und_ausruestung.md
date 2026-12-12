@@ -70,7 +70,8 @@ unten   |        |                               |        |
 4. Bauform: **gerader Zylinder** mit geschlossenem Boden, **70 cm tief**, innen gepolstert. Die Polsterung dämpft den Aufprall, sodass die schwere Kugel nicht wieder herausspringt.
 5. **Treffer:** Die Kugel muss von oben in den Korb fallen. Ein Treffer zählt, sobald die Kugel **vollständig unter dem oberen Rand** ist (Prüfung durch Sensor im Rand). Springt sie danach wider Erwarten heraus, zählt der Treffer trotzdem.
 6. Eine Kugel, die gegen die Außenseite oder den Rand prallt und nicht hineinfällt, ist im Spiel und kein Treffer.
-7. Die genauen Maße werden in der Simulation so eingestellt, dass etwa **95–98 % aller Treffer über die Ziellinie** und nur **2–5 % in den Korb** gehen.
+7. Offener Punkt: Der Abstand des Korbs zur Ziellinie (4 m) wird später eventuell vergrößert.
+8. Die genauen Maße werden in der Simulation so eingestellt, dass etwa **95–98 % aller Treffer über die Ziellinie** und nur **2–5 % in den Korb** gehen.
 
 ## 1.5 Bänke
 

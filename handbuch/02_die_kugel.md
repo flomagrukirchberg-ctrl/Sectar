@@ -1,6 +1,6 @@
 # Kapitel 2 – Die Kugel
 
-Status: Entwurf (13.12.2026), wartet auf Bestätigung durch Florian
+Status: bestätigt (13.12.2026). Werte sind Startwerte und werden durch Simulation kalibriert.
 
 ## 2.1 Maße und Gewicht
 

@@ -13,10 +13,9 @@ Status: Entwurf (13.12.2026), offene Punkte markiert
 ## 3.2 Wechsel
 
 1. Gewechselt wird **nur in den Pausen zwischen den Runden**. Wann und wie viele pro Pause, entscheidet der Trainer.
-2. Pro Spiel gibt es **insgesamt nur eine begrenzte Zahl an Wechseln** (wie im Fußball). Dadurch kommt immer nur ein Teil der Bankspieler zum Einsatz.
-   - **OFFEN:** 4 oder 5 Wechsel pro Spiel?
+2. Pro Spiel gibt es **insgesamt 4 Wechsel** (wie im Fußball). Dadurch kommt immer nur ein Teil der Bankspieler zum Einsatz.
 3. **Rückwechsel** sind erlaubt: Ein ausgewechselter Spieler darf später wieder eingewechselt werden.
-   - **OFFEN:** Zählt ein Rückwechsel ebenfalls als Wechsel? (Vorschlag: ja, jeder Spielertausch zählt.)
+   Auch ein Rückwechsel zählt als einer der 4 Wechsel. Jeder Spielertausch zählt.
 4. Die **Rotation in der Rundenmitte** (ein Spieler wechselt die Zone, siehe Kapitel 9) ist **kein Wechsel** und zählt nicht zum Limit.
 
 ## 3.3 Zu wenige Spieler
@@ -29,8 +28,9 @@ Status: Entwurf (13.12.2026), offene Punkte markiert
 1. Jedes Team hat einen **Kapitän**. Er trägt eine **Kapitänsbinde**.
 2. Der Kapitän **muss immer in der Mittelzone spielen**. Er darf weder bei der Aufstellung noch bei der Rotation in eine andere Zone.
 3. Der Trainer darf den Kapitän **bis zu zweimal pro Spiel** ändern (nur in den Pausen zwischen den Runden). Die Binde geht an den neuen Kapitän, der dann ebenfalls in der Mittelzone spielen muss.
-4. **OFFEN:** Was passiert, wenn der Kapitän ausgewechselt wird oder sich verletzt? (Vorschlag: Die Binde geht an einen anderen Spieler; bei Verletzung zählt das nicht als eine der zwei Änderungen, bei freiwilliger Auswechslung schon.)
-5. Nur der Kapitän darf mit dem Schiedsrichter sprechen.
+4. Wird der Kapitän ausgewechselt oder verletzt sich, geht die Binde an einen anderen Spieler. Das zählt **immer** als eine der zwei Kapitänsänderungen, auch bei Verletzung.
+5. **OFFEN:** Was passiert, wenn beide Änderungen schon verbraucht sind und der Kapitän ausfällt?
+6. Nur der Kapitän darf mit dem Schiedsrichter sprechen.
 
 Hinweis: Regeln wie diese können, wie in echten Sportarten, im Lauf der Jahrzehnte geändert werden.
 

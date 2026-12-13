@@ -36,4 +36,8 @@ Die Mittelzone ist **1,5-fach** so viel wert wie eine Außenzone. Damit lohnt es
 
 ## 5.5 Kugel bleibt liegen
 
-Endet eine Runde in einer Zone ohne Treffer, startet die Kugel in der nächsten Runde **dort, wo sie zuletzt lag**.
+Endet eine Runde in einer Zone ohne Treffer (Zeit abgelaufen), startet die Kugel in der nächsten Runde **dort, wo sie zuletzt lag**. Ausnahme: Wurde die Zone beendet, weil die Kugel in der Endzone den Boden berührt hat, startet sie auf dem Startpunkt (siehe 6.3).
+
+## 5.6 Fokus-Joker im Sudden Death
+
+Im Sudden Death gibt es keinen Fokus-Joker. Ein nicht genutzter Joker verfällt nach Runde 7.

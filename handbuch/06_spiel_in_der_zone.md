@@ -21,7 +21,7 @@ Status: bestätigt (13.12.2026)
 2. Der Spieler selbst muss **nicht** hinter der Linie sein. Er darf z. B. vor der Linie stehen und die Kugel über die Linie halten.
 3. Rollt oder fliegt die Kugel über die Linie, ohne dass ein Angreifer sie in diesem Moment berührt, ist das **kein Treffer**.
 4. **Kugel in der Endzone am Boden:** Berührt die Kugel hinter der Ziellinie den **Boden**, ohne dass ein Treffer erzielt wurde, ist die **Zone für diese Runde beendet**. Kein Team bekommt Punkte. (Fängt ein Verteidiger die Kugel in der Endzone, bevor sie den Boden berührt, läuft das Spiel weiter.)
-5. **OFFEN:** Wo startet die Kugel in der nächsten Runde, wenn die Zone so beendet wurde?
+5. Die Zone wird behandelt **wie nach einem Treffer, nur ohne Punkte**: Die Kugel startet in der nächsten Runde wieder auf dem **Startpunkt** (Mitte der Zone). Dadurch kostet ein verfehlter Korbwurf die erarbeitete Position.
 
 ## 6.4 Fumble
 

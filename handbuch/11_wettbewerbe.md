@@ -9,7 +9,7 @@ Die Liga besteht aus **12 Teams**. Es gibt nur eine Liga, **keinen Auf- und Abst
 ## 11.2 Liga
 
 1. **Punkte:** Sieg 3, Unentschieden 1, Niederlage 0. Unentschieden sind erlaubt (keine Entscheidung nach Kapitel 9).
-2. **Modus:** **OFFEN** (Vorschlag: Hin- und Rückspiel gegen jedes Team = 22 Spieltage).
+2. **Modus:** Hin- und Rückspiel gegen jedes Team = **22 Spieltage**.
 3. **Tabellen-Gleichstand** (wie Bundesliga), in dieser Reihenfolge:
    1. Punktedifferenz (erzielte minus kassierte Spielpunkte)
    2. mehr erzielte Spielpunkte
@@ -23,8 +23,20 @@ Die Liga besteht aus **12 Teams**. Es gibt nur eine Liga, **keinen Auf- und Abst
 1. Alle 12 Liga-Teams nehmen teil.
 2. **Gruppenphase:** Auslosung in **4 Gruppen à 3 Teams**. Jeder spielt **einmal** gegen jeden (2 Spiele pro Team). Punkte wie in der Liga, Unentschieden erlaubt.
 3. Die **2 besten Teams jeder Gruppe** kommen weiter (8 Teams). Gleichstand in der Gruppe wird wie in 11.2 aufgelöst.
-4. **K.-o.-Phase:** Viertelfinale, Halbfinale, Finale. Bei Gleichstand gilt Kapitel 9 (Sudden Death, danach Korbwerfen).
-5. **OFFEN:** Einzelspiel oder Hin- und Rückspiel? Wo wird das Finale gespielt?
+4. **K.-o.-Phase:** Viertelfinale, Halbfinale, Finale – jeweils **ein einziges Spiel**. Bei Gleichstand gilt Kapitel 9 (Sudden Death, danach Korbwerfen).
+5. **Viertelfinale** (fester Turnierbaum, Gruppensieger hat Heimrecht):
+
+| Spiel | Heim | Gast |
+|---|---|---|
+| VF 1 | Erster Gruppe A | Zweiter Gruppe B |
+| VF 2 | Erster Gruppe B | Zweiter Gruppe A |
+| VF 3 | Erster Gruppe C | Zweiter Gruppe D |
+| VF 4 | Erster Gruppe D | Zweiter Gruppe C |
+
+6. **Halbfinale:** Sieger VF 1 gegen Sieger VF 2, Sieger VF 3 gegen Sieger VF 4.
+   - Trifft ein Gruppensieger auf einen Gruppenzweiten, hat der Gruppensieger Heimrecht.
+   - **OFFEN:** Heimrecht, wenn zwei Gruppensieger oder zwei Gruppenzweite aufeinandertreffen.
+7. **Finale:** immer in einem **neutralen Stadion**. **OFFEN:** welches Stadion.
 
 ## 11.4 Spielplan
 

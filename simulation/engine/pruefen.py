@@ -1,0 +1,93 @@
+"""
+Prüfprogramm: spielt viele Zonen und zählt automatisch unsinniges Verhalten.
+
+    python pruefen.py          (300 Zonen, 3 gegen 3)
+    python pruefen.py 500
+
+So müssen Fehler nicht einzeln in Clips gesucht werden. Jede Prüfung zählt,
+wie oft etwas passiert, das ein echter Spieler (fast) nie machen würde.
+"""
+
+import math
+import random
+import sys
+
+import denken
+from start import testteams
+from zone import Zone
+
+anzahl = int(sys.argv[1]) if len(sys.argv) > 1 else 300
+zaehler = {
+    "Pass nach hinten, obwohl Weg nach vorne frei": 0,
+    "Träger mit freiem Weg läuft nicht nach vorne": 0,
+    "Träger läuft selbst ins Aus": 0,
+    "Ineinanderstehen länger als 1 s": 0,
+    "Pass direkt in einen Gegner (abgefangen < 2 m)": 0,
+}
+entscheidungen = 0
+zonen_dauer = 0.0
+
+for i in range(anzahl):
+    random.seed(10000 + i)
+    ta, tb = testteams(3, 3)
+    z = Zone(ta, tb)
+    original = denken.waehle
+    zustand = {"still": 0, "frei_seit": None}
+
+    def waehle(optionen, s, z=z):
+        global entscheidungen
+        wahl = original(optionen, s)
+        if s is z.kugel.traeger and not s.liegt(z.t):
+            entscheidungen += 1
+            r = s.team.richtung
+            gegner = [g for g in z.gegner(s.team).spieler if not g.liegt(z.t)]
+            frei = denken.durchbruch((s.x, s.y), s.max_tempo(True), r, gegner, 0.0, z.t) > 0.3
+            art = wahl[1].split(":")[0]
+            if art in ("pass", "steilpass", "bogenpass", "rollpass"):
+                nr = int(wahl[1].split(":")[1])
+                m = [p for p in s.team.spieler if p.nummer == nr][0]
+                if (m.x - s.x) * r < -1 and frei:
+                    zaehler["Pass nach hinten, obwohl Weg nach vorne frei"] += 1
+        return wahl
+
+    denken.waehle = waehle
+    orig_auf = z._aufzeichnen
+
+    def aufzeichnen(z=z):
+        orig_auf()
+        if z.ende_bei is not None:
+            return
+        tr = z.kugel.traeger
+        if tr and not tr.liegt(z.t):
+            r = tr.team.richtung
+            gegner = [g for g in z.gegner(tr.team).spieler if not g.liegt(z.t)]
+            nah = any(math.hypot(g.x - tr.x, g.y - tr.y) < 0.8 for g in gegner)
+            zustand["still"] = zustand["still"] + 1 if (nah and tr.tempo() < 1.0) else 0
+            if zustand["still"] == 21:
+                zaehler["Ineinanderstehen länger als 1 s"] += 1
+            frei = denken.durchbruch((tr.x, tr.y), tr.max_tempo(True), r, gegner, 0.0, z.t) > 0.8
+            if frei and tr.vx * r < 1.0 and tr.manoever is None:
+                zustand["frei_seit"] = zustand["frei_seit"] or z.t
+                if z.t - zustand["frei_seit"] > 1.0:
+                    zaehler["Träger mit freiem Weg läuft nicht nach vorne"] += 1
+                    zustand["frei_seit"] = None
+            else:
+                zustand["frei_seit"] = None
+        else:
+            zustand["still"] = 0
+
+    z._aufzeichnen = aufzeichnen
+    z.spielen()
+    denken.waehle = original
+    zonen_dauer += z.ende_bei
+    for t, text in z.protokoll:
+        if "läuft mit der Kugel ins Aus" in text:
+            zaehler["Träger läuft selbst ins Aus"] += 1
+    # abgefangene Pässe auf sehr kurze Distanz direkt nach dem Wurf
+    for (t1, a), (t2, b) in zip(z.protokoll, z.protokoll[1:]):
+        if a.split(" ")[0] in ("Pass", "STEILPASS", "Bogenpass", "Rollpass") and b.startswith("ABGEFANGEN") and t2 - t1 < 0.2:
+            zaehler["Pass direkt in einen Gegner (abgefangen < 2 m)"] += 1
+
+print(f"{anzahl} Zonen (3 gegen 3), Ø Dauer {zonen_dauer / anzahl:.1f} s, {entscheidungen} Entscheidungen von Kugelträgern\n")
+for name, n in zaehler.items():
+    print(f"  {n:5d}  ({n / anzahl:5.2f} pro Zone)  {name}")

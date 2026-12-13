@@ -26,6 +26,7 @@ python start.py --viele 200     # 200 Zonen, nur Statistik
 | `spieler.py` | Spieler mit allen Werten (0–99), Beschleunigen/Bremsen, Testspieler-Generator |
 | `zone.py` | Eine Zone spielen: Verhalten, Fangen, Zweikampf, Regeln, Aufzeichnung |
 | `start.py` | Startprogramm mit Testteams |
+| `pruefen.py` | Prüfprogramm: spielt viele Zonen und zählt unsinniges Verhalten (`python pruefen.py 300`) |
 | `ansicht_vorlage.html` | 2D-Ansicht (die Daten werden beim Start eingefügt) |
 
 ## Stand (13.12.2026)

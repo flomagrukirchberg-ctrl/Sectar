@@ -116,6 +116,9 @@ def durchbruch(p, vmax, r, gegner, t_start=0.0, jetzt=0.0):
                 tg = math.hypot(g.x - qx, g.y - qy) / g.max_tempo() + g.reaktion_sek() * 0.6
                 if jetzt < g.getaeuscht_bis:
                     tg += g.getaeuscht_bis - jetzt
+                # Ein Verfolger von hinten muss ihn überholen, um ihn umwerfen zu dürfen
+                if (g.x - p[0]) * r < -0.5:
+                    tg += 0.5
                 knappste = min(knappste, tg - ts)
         beste = max(beste, knappste)
     return beste
@@ -180,15 +183,18 @@ def alle_denken(zone):
 def _gefahr(zone, s, p, zeit_s, gegner):
     """Wie gefährlich ist Punkt p für den Träger? (0 = sicher, 1+ = Gegner ist vorher dort)"""
     g_sum = 0.0
+    r = s.team.richtung
     for g in gegner:
         if g.liegt(zone.t):
             continue
+        # Wer hinter dem Träger ist, darf ihn nicht umwerfen, nur nach der Kugel schlagen
+        hinten = (g.x - s.x) * r < -0.5
         tg = dist(pos(g), p) / g.max_tempo() + g.reaktion_sek()
         if zone.t < g.getaeuscht_bis:
             tg += g.getaeuscht_bis - zone.t
         vorsprung = tg - zeit_s
         if vorsprung < 1.2:
-            g_sum += math.exp(-max(vorsprung, -1.0) * 1.6) * 0.35
+            g_sum += math.exp(-max(vorsprung, -1.0) * 1.6) * 0.35 * (0.4 if hinten else 1.0)
     return g_sum
 
 
@@ -324,6 +330,8 @@ def _pass_optionen(zone, s, mitspieler, gegner, risiko):
             zx = m.x + r * vor + m.vx * 0.3
             zy = m.y + m.vy * 0.5
             zx = min(zx, linie + 4.0) if r == 1 else max(zx, linie - 4.0)
+            if (zx - s.x) * r < 2.0:
+                continue                # ein Steilpass geht immer nach vorne
             dz = math.hypot(zx - s.x, zy - s.y)
             kandidaten.append(("steilpass", (zx, zy), 0.45 + dz / 13.0))
         # Bogenpass: hoch über einen Gegner (langsamer, aber über den Passweg drüber)
@@ -364,10 +372,14 @@ def _pass_erfolg(zone, s, m, ziel, flug, art, gegner):
             continue
         # Steht ein Gegner direkt am Werfer in Passrichtung, blockt er den Ball sofort
         dg = dist(pos(g), pos(s))
-        if dg < 1.4:
+        if dg < 2.5:
             w = abs((math.atan2(g.y - s.y, g.x - s.x) - richtung + math.pi) % (2 * math.pi) - math.pi)
-            if w < math.radians(70):
-                abfang = max(abfang, 0.5 + 0.3 * g.wert("abfangen"))
+            # Abstand des Gegners zur Flugbahn auf den ersten Metern
+            seitlich = dg * math.sin(min(w, math.pi / 2))
+            if dg < 1.2 and w < math.radians(50):
+                abfang = max(abfang, 0.95)          # direkt in den Gegner hinein
+            elif w < math.radians(90) and seitlich < 1.0 + 0.3 * g.spannweite:
+                abfang = max(abfang, 0.6 + 0.3 * g.wert("abfangen"))
         for anteil in (0.35, 0.6, 0.85, 1.0):
             px = s.x + (ziel[0] - s.x) * anteil
             py = s.y + (ziel[1] - s.y) * anteil

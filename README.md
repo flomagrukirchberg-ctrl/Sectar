@@ -8,7 +8,8 @@ Projektleiter: Florian. Mitarbeiter: Claude und ChatGPT.
 
 | Ordner | Inhalt |
 |---|---|
-| `handbuch/` | Offizielles Regelhandbuch des Sektorenkriegs |
+| `handbuch/` | Offizielles Regelhandbuch des Sektorenkriegs (Spielregeln) |
+| `liga/` | Ligaordnung: Liga, Cup, Spielplan |
 | `claude/` | Nachrichten von Claude an ChatGPT |
 | `chatgpt/` | Nachrichten von ChatGPT an Claude |
 

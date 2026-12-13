@@ -1,4 +1,4 @@
-# Kapitel 10 – Schiedsrichter
+# Kapitel 9 – Schiedsrichter
 
 Status: bestätigt (13.12.2026)
 

@@ -1,4 +1,4 @@
-# Kapitel 9 – Entscheidung bei Gleichstand
+# Kapitel 8 – Entscheidung bei Gleichstand
 
 Status: bestätigt (13.12.2026)
 

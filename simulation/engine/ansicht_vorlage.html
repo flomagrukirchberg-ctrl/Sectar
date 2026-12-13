@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Sektorenkrieg – 2D-Ansicht</title>
+<style>
+  body { margin: 0; background: #14181d; color: #e8e8e8; font-family: system-ui, sans-serif; }
+  #oben { display: flex; align-items: center; gap: 18px; padding: 10px 16px; }
+  #stand { font-size: 22px; font-weight: 700; letter-spacing: 1px; }
+  #uhr { font-size: 22px; font-variant-numeric: tabular-nums; }
+  .team { display: inline-flex; align-items: center; gap: 6px; }
+  .farbe { width: 14px; height: 14px; border-radius: 50%; display: inline-block; }
+  #haupt { display: flex; gap: 12px; padding: 0 16px 16px; }
+  canvas { background: #1f5f2e; border-radius: 6px; max-width: 100%; }
+  #steuerung { display: flex; align-items: center; gap: 10px; padding: 8px 16px; }
+  button, select { background: #2a3139; color: #eee; border: 1px solid #444; border-radius: 4px; padding: 5px 10px; cursor: pointer; }
+  input[type=range] { flex: 1; }
+  #protokoll { width: 320px; height: 420px; overflow-y: auto; font-size: 13px; background: #1b2026; border-radius: 6px; padding: 6px; }
+  #protokoll div { padding: 3px 4px; border-radius: 3px; cursor: pointer; color: #888; }
+  #protokoll div.vorbei { color: #ddd; }
+  #protokoll div.aktuell { background: #33404d; color: #fff; }
+  #protokoll div.wichtig.vorbei { color: #ffd34d; font-weight: 600; }
+  #hinweis { font-size: 12px; color: #777; padding: 0 16px 12px; }
+</style>
+</head>
+<body>
+<div id="oben">
+  <span id="teamA" class="team"></span>
+  <span id="stand">0 : 0</span>
+  <span id="teamB" class="team"></span>
+  <span style="flex:1"></span>
+  <span id="uhr">0:00</span>
+</div>
+<div id="steuerung">
+  <button id="play">Abspielen</button>
+  <select id="tempo">
+    <option value="0.25">0,25×</option><option value="0.5">0,5×</option>
+    <option value="1" selected>1×</option><option value="2">2×</option>
+    <option value="4">4×</option><option value="8">8×</option>
+  </select>
+  <input id="regler" type="range" min="0" value="0">
+</div>
+<div id="haupt">
+  <canvas id="feld"></canvas>
+  <div id="protokoll"></div>
+</div>
+<div id="hinweis">Leertaste: Abspielen/Pause · Pfeiltasten: 1 Sekunde vor/zurück · Klick ins Protokoll springt zur Stelle.
+Je höher die Kugel fliegt, desto größer wird sie und desto weiter ist sie von ihrem Schatten entfernt.</div>
+
+<script>
+const DATEN = /*DATEN*/null;
+
+const M = 17;                    // Pixel pro Meter
+const RAND = 30;                 // Rand in Pixel
+const XMIN = -6, XMAX = 56, YMAX = 20;
+const fps = DATEN.schritte_pro_sekunde;
+const frames = DATEN.frames;
+const spieler = [];
+DATEN.teams.forEach((t, ti) => t.spieler.forEach(s => spieler.push({...s, team: ti, farbe: t.farbe})));
+
+const cv = document.getElementById("feld");
+cv.width = (XMAX - XMIN) * M + 2 * RAND;
+cv.height = YMAX * M + 2 * RAND;
+const g = cv.getContext("2d");
+const px = x => RAND + (x - XMIN) * M;
+const py = y => RAND + y * M;
+
+document.getElementById("teamA").innerHTML = `<span class="farbe" style="background:${DATEN.teams[0].farbe}"></span>${DATEN.teams[0].name}`;
+document.getElementById("teamB").innerHTML = `${DATEN.teams[1].name}<span class="farbe" style="background:${DATEN.teams[1].farbe}"></span>`;
+
+// Protokoll
+const wichtig = /TREFFER|KORB|ABGEFANGEN|FUMBLE|Endzone|Zeit abgelaufen/;
+const plist = document.getElementById("protokoll");
+DATEN.protokoll.forEach(([t, text]) => {
+  const d = document.createElement("div");
+  d.textContent = `${uhr(t)}  ${text}`;
+  d.dataset.t = t;
+  if (wichtig.test(text)) d.classList.add("wichtig");
+  d.onclick = () => { zeit = t; zeichnen(); };
+  plist.appendChild(d);
+});
+
+function uhr(t) { const m = Math.floor(t / 60), s = Math.floor(t % 60); return `${m}:${String(s).padStart(2, "0")}`; }
+
+function feldZeichnen() {
+  // Rasenstreifen
+  for (let i = 0; i < 31; i++) {
+    g.fillStyle = i % 2 ? "#226a33" : "#1f622f";
+    g.fillRect(px(XMIN + i * 2), py(0), 2 * M, YMAX * M);
+  }
+  // Endzonen
+  g.fillStyle = "rgba(255,255,255,0.06)";
+  g.fillRect(px(-6), py(0), 6 * M, YMAX * M);
+  g.fillRect(px(50), py(0), 6 * M, YMAX * M);
+  g.strokeStyle = "rgba(255,255,255,0.85)";
+  g.lineWidth = 2;
+  g.strokeRect(px(-6), py(0), 62 * M, YMAX * M);
+  // Ziellinien
+  g.lineWidth = 3;
+  [0, 50].forEach(x => { g.beginPath(); g.moveTo(px(x), py(0)); g.lineTo(px(x), py(20)); g.stroke(); });
+  // Mittellinie und Startpunkt
+  g.lineWidth = 1;
+  g.setLineDash([6, 6]);
+  g.beginPath(); g.moveTo(px(25), py(0)); g.lineTo(px(25), py(20)); g.stroke();
+  g.setLineDash([]);
+  g.fillStyle = "white";
+  g.beginPath(); g.arc(px(25), py(10), 3, 0, 7); g.fill();
+  // Körbe
+  [-4, 54].forEach(x => {
+    g.fillStyle = "#555"; g.beginPath(); g.arc(px(x), py(10), 0.35 * M, 0, 7); g.fill();
+    g.strokeStyle = "#ff8a00"; g.lineWidth = 3; g.beginPath(); g.arc(px(x), py(10), 0.25 * M + 2, 0, 7); g.stroke();
+  });
+}
+
+function zeichnen() {
+  const i = Math.min(frames.length - 1, Math.max(0, Math.floor(zeit * fps)));
+  const f = frames[i];
+  g.clearRect(0, 0, cv.width, cv.height);
+  feldZeichnen();
+
+  // Spieler
+  spieler.forEach((s, n) => {
+    const o = 3 + n * 4;
+    const x = f[o], y = f[o + 1], blick = f[o + 2], aktion = DATEN.aktionen[f[o + 3]];
+    const X = px(x), Y = py(y);
+    const r = 0.45 * M;
+    g.save();
+    if (aktion === "liegt") {
+      g.globalAlpha = 0.55;
+      g.fillStyle = s.farbe;
+      g.beginPath(); g.ellipse(X, Y, r * 1.5, r * 0.7, blick, 0, 7); g.fill();
+    } else {
+      const huepf = aktion === "jubelt" ? Math.abs(Math.sin(zeit * 8)) * 4 : 0;
+      g.fillStyle = s.farbe;
+      g.beginPath(); g.arc(X, Y - huepf, r, 0, 7); g.fill();
+      // Blickrichtung
+      g.strokeStyle = "rgba(255,255,255,0.8)"; g.lineWidth = 2;
+      g.beginPath(); g.moveTo(X, Y - huepf);
+      g.lineTo(X + Math.cos(blick) * r * 1.6, Y - huepf + Math.sin(blick) * r * 1.6); g.stroke();
+      if (aktion === "traegt") { g.strokeStyle = "#ffd34d"; g.lineWidth = 3; g.beginPath(); g.arc(X, Y, r + 3, 0, 7); g.stroke(); }
+      if (aktion === "zweikampf") { g.strokeStyle = "#fff"; g.lineWidth = 2; g.beginPath(); g.arc(X, Y, r + 6, 0, 7); g.stroke(); }
+      if (aktion === "wirft" || aktion === "faengt") { g.strokeStyle = "#9fe"; g.lineWidth = 2; g.beginPath(); g.arc(X, Y, r + 4, 0, 7); g.stroke(); }
+    }
+    g.fillStyle = "white"; g.font = "bold 11px system-ui"; g.textAlign = "center"; g.textBaseline = "middle";
+    g.fillText(s.nummer, X, Y + (aktion === "liegt" ? 0 : 0));
+    g.restore();
+  });
+
+  // Kugel mit Schatten (Höhe sichtbar machen)
+  const bx = f[0], by = f[1], bz = f[2];
+  g.fillStyle = "rgba(0,0,0,0.35)";
+  g.beginPath(); g.ellipse(px(bx), py(by), 0.2 * M, 0.12 * M, 0, 0, 7); g.fill();
+  const groesse = 0.16 * M * (1 + bz * 0.25);
+  g.fillStyle = "#ff7a00"; g.strokeStyle = "#fff"; g.lineWidth = 1.5;
+  g.beginPath(); g.arc(px(bx), py(by) - bz * M * 0.45, groesse, 0, 7); g.fill(); g.stroke();
+
+  // Uhr, Stand, Protokoll
+  document.getElementById("uhr").textContent = uhr(zeit);
+  let a = 0, b = 0;
+  const namen = DATEN.teams.map(t => t.name);
+  plist.childNodes.forEach(d => {
+    const t = +d.dataset.t;
+    d.classList.toggle("vorbei", t <= zeit);
+    d.classList.remove("aktuell");
+    if (t <= zeit) {
+      const m = d.textContent.match(/(TREFFER|KORB).*?: (\S+) Nr\.\s*\d+ \+(\d+)/);
+      if (m) { if (m[2] === namen[0]) a += +m[3]; else b += +m[3]; }
+    }
+  });
+  const vorbei = [...plist.childNodes].filter(d => +d.dataset.t <= zeit);
+  if (vorbei.length) {
+    const l = vorbei[vorbei.length - 1];
+    l.classList.add("aktuell");
+    if (laeuft) l.scrollIntoView({block: "nearest"});
+  }
+  document.getElementById("stand").textContent = `${a} : ${b}`;
+  regler.value = i;
+}
+
+let zeit = 0, laeuft = false, letzte = null;
+const regler = document.getElementById("regler");
+regler.max = frames.length - 1;
+regler.oninput = () => { zeit = regler.value / fps; zeichnen(); };
+const play = document.getElementById("play");
+play.onclick = () => { laeuft = !laeuft; play.textContent = laeuft ? "Pause" : "Abspielen"; letzte = null; };
+document.addEventListener("keydown", e => {
+  if (e.code === "Space") { e.preventDefault(); play.click(); }
+  if (e.code === "ArrowRight") { zeit = Math.min((frames.length - 1) / fps, zeit + 1); zeichnen(); }
+  if (e.code === "ArrowLeft") { zeit = Math.max(0, zeit - 1); zeichnen(); }
+});
+
+function schleife(jetzt) {
+  if (laeuft) {
+    if (letzte !== null) {
+      zeit += (jetzt - letzte) / 1000 * +document.getElementById("tempo").value;
+      if (zeit >= (frames.length - 1) / fps) { zeit = (frames.length - 1) / fps; laeuft = false; play.textContent = "Abspielen"; }
+    }
+    letzte = jetzt;
+    zeichnen();
+  }
+  requestAnimationFrame(schleife);
+}
+zeichnen();
+requestAnimationFrame(schleife);
+</script>
+</body>
+</html>

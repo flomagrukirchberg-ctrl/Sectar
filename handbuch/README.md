@@ -1,6 +1,6 @@
 # Offizielles Regelhandbuch – Sektorenkrieg
 
-Status: in Arbeit
+Status: fertig (13.12.2026)
 
 ## Kapitel
 
@@ -17,5 +17,7 @@ Status: in Arbeit
 Nicht im Regelhandbuch:
 - Ermüdung → Simulationsbeschreibung (später)
 - Liga, Cup, Spielplan → `liga/ligaordnung.md`
+
+Geändert: 9 statt 7 Runden pro Spiel, Seitenwechsel nach Runde 5, Platzverweis-Sperre 9 Runden (13.12.2026)
 
 Abgeschafft: Rotation in der Rundenmitte (13.12.2026)

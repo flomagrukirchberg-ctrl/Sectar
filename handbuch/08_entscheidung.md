@@ -4,16 +4,16 @@ Status: bestätigt (13.12.2026)
 
 ## 8.1 Wann gilt dieses Kapitel?
 
-1. **Liga:** Steht es nach Runde 7 unentschieden, endet das Spiel **unentschieden** (1 Punkt für jedes Team). Dieses Kapitel gilt nicht.
+1. **Liga:** Steht es nach Runde 9 unentschieden, endet das Spiel **unentschieden** (1 Punkt für jedes Team). Dieses Kapitel gilt nicht.
 2. **Cup-Gruppenphase:** wie Liga.
-3. **Cup-K.-o.-Phase:** Steht es nach Runde 7 unentschieden, folgt **sofort** das Sudden Death (8.2).
+3. **Cup-K.-o.-Phase:** Steht es nach Runde 9 unentschieden, folgt **sofort** das Sudden Death (8.2).
 
 ## 8.2 Sudden Death
 
 1. Gespielt wird **nur in der Mittelzone**.
 2. Jedes Team stellt **geheim 3 Spieler** auf. Dann wird gleichzeitig aufgedeckt.
    - Der **aktuelle Kapitän** muss unter den 3 sein. In der Pause vor dem Sudden Death darf die Binde noch gewechselt werden (zählt als Kapitänsänderung); dann muss der neue Kapitän dabei sein.
-   - Eine Zeitstrafe aus Runde 7 gilt im Sudden Death weiter.
+   - Eine Zeitstrafe aus Runde 9 gilt im Sudden Death weiter.
 3. Start wie in jeder Runde (Kugel auf dem Startpunkt der Mittelzone, Wettlauf zur Kugel).
 4. Spielzeit: **3 Minuten** (plus Nachspielzeit nach Kapitel 4.5).
 5. **Der erste Treffer entscheidet** das Spiel.

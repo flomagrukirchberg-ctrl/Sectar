@@ -40,4 +40,4 @@ Endet eine Runde in einer Zone ohne Treffer (Zeit abgelaufen), startet die Kugel
 
 ## 5.6 Fokus-Joker im Sudden Death
 
-Im Sudden Death gibt es keinen Fokus-Joker. Ein nicht genutzter Joker verfällt nach Runde 7.
+Im Sudden Death gibt es keinen Fokus-Joker. Ein nicht genutzter Joker verfällt nach Runde 9.

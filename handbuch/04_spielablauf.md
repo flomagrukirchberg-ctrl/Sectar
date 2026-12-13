@@ -6,7 +6,7 @@ Status: bestätigt (13.12.2026)
 
 - **Zone:** eine der drei Zonen (oben, Mitte, unten).
 - **Runde:** Alle drei Zonen werden gleichzeitig einmal gespielt.
-- **Spiel:** 7 Runden.
+- **Spiel:** 9 Runden (geändert am 13.12.2026, vorher 7).
 
 ## 4.2 Ablauf einer Runde
 
@@ -28,8 +28,8 @@ Status: bestätigt (13.12.2026)
 ## 4.4 Seiten
 
 1. Jedes Stadion hat eine festgelegte **Heimseite**.
-2. Das **Heimteam spielt in den Runden 1–4 auf der Heimseite**, in den **Runden 5–7 werden die Seiten gewechselt**.
-3. Auf neutralem Platz (z. B. Cupfinale) entscheidet ein Münzwurf, wer in den Runden 1–4 welche Seite bekommt.
+2. Das **Heimteam spielt in den Runden 1–5 auf der Heimseite**, in den **Runden 6–9 werden die Seiten gewechselt**.
+3. Auf neutralem Platz (z. B. Cupfinale) entscheidet ein Münzwurf, wer in den Runden 1–5 welche Seite bekommt.
 4. Beim Seitenwechsel bleibt jede liegende Kugel an ihrer Stelle; sie gehört danach einfach zur anderen Spielrichtung.
 
 ## 4.5 Nachspielzeit

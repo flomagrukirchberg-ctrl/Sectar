@@ -51,7 +51,7 @@ Jeder Kontakt, der gegen 7.3 verstößt, aber ungefährlich ist:
 
 **Strafe:** Zeitstrafe für den **Rest der laufenden Runde und die gesamte nächste Runde**. Das Team spielt so lange mit einem Spieler weniger (in der laufenden Runde in dieser Zone, in der nächsten Runde bei der Aufstellung) und darf ihn nicht ersetzen. Dazu Ballbesitz wie bei Stufe 1.
 
-- Eine Zeitstrafe aus Runde 7 **verfällt mit dem Spielende**. Im Cup-K.-o. gilt sie stattdessen für das Sudden Death.
+- Eine Zeitstrafe aus Runde 9 **verfällt mit dem Spielende**. Im Cup-K.-o. gilt sie stattdessen für das Sudden Death.
 
 ### Stufe 3 – Platzverweis
 
@@ -61,10 +61,10 @@ Jeder Kontakt, der gegen 7.3 verstößt, aber ungefährlich ist:
 - Kontakt **nach dem Pfiff**
 - **Zweite Zeitstrafe** desselben Spielers im selben Spiel
 
-**Strafe:** **Sperre für 7 Runden im selben Wettbewerb.** Die laufende Runde zählt als erste der 7. Die Sperre läuft über das Spielende hinaus ins nächste Spiel desselben Wettbewerbs. Dazu Ballbesitz wie bei Stufe 1.
+**Strafe:** **Sperre für 9 Runden im selben Wettbewerb** (also ein ganzes Spiel). Die laufende Runde zählt als erste der 9. Die Sperre läuft über das Spielende hinaus ins nächste Spiel desselben Wettbewerbs. Dazu Ballbesitz wie bei Stufe 1.
 
-- Beispiel: Platzverweis in Runde 7 eines Ligaspiels → gesperrt für den Rest von Runde 7 und die Runden 1–6 des nächsten **Ligaspiels**.
-- Beispiel: Platzverweis in Runde 3 → gesperrt für den Rest von Runde 3, die Runden 4–7 dieses Spiels und die Runden 1–2 des nächsten Spiels im selben Wettbewerb.
+- Beispiel: Platzverweis in Runde 9 eines Ligaspiels → gesperrt für den Rest von Runde 9 und die Runden 1–8 des nächsten **Ligaspiels**.
+- Beispiel: Platzverweis in Runde 3 → gesperrt für den Rest von Runde 3, die Runden 4–9 dieses Spiels und die Runden 1–2 des nächsten Spiels im selben Wettbewerb.
 - Wettbewerbe sind getrennt: Eine Sperre aus dem **Cup** gilt nur im Cup, eine Sperre aus der **Liga** nur in der Liga.
 - Der gesperrte Spieler darf im laufenden Spiel **nicht ersetzt** werden.
 - Im nächsten Spiel darf ein gesperrter Spieler im Spieltagskader stehen und auf der Bank sitzen. Er darf erst eingewechselt werden, wenn seine Sperre abgelaufen ist (normaler Wechsel).

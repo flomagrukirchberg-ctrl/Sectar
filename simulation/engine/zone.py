@@ -219,6 +219,10 @@ class Zone:
                 continue
             if s in k.versucht and not k.am_boden():
                 continue
+            # Direkt nach dem Wurf greift kein Mitspieler neben dem Werfer zu (nur ein Gegner kann blocken)
+            if (k.wurf and k.wurf.get("werfer") and k.wurf["werfer"].team is s.team
+                    and k.wurf.get("empfaenger") is not s and self.t - k.wurf.get("zeit", -9) < 0.25):
+                continue
             if self.ruhend_fuer is not None and s.team is not self.ruhend_fuer:
                 continue
             d = math.hypot(k.x - s.x, k.y - s.y)

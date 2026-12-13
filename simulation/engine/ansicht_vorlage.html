@@ -10,12 +10,12 @@
   #uhr { font-size: 22px; font-variant-numeric: tabular-nums; }
   .team { display: inline-flex; align-items: center; gap: 6px; }
   .farbe { width: 14px; height: 14px; border-radius: 50%; display: inline-block; }
-  #haupt { display: flex; gap: 12px; padding: 0 16px 16px; }
+  #haupt { display: flex; flex-wrap: wrap; gap: 12px; padding: 0 16px 16px; }
   canvas { background: #1f5f2e; border-radius: 6px; max-width: 100%; }
   #steuerung { display: flex; align-items: center; gap: 10px; padding: 8px 16px; }
   button, select { background: #2a3139; color: #eee; border: 1px solid #444; border-radius: 4px; padding: 5px 10px; cursor: pointer; }
   input[type=range] { flex: 1; }
-  #protokoll { width: 320px; height: 420px; overflow-y: auto; font-size: 13px; background: #1b2026; border-radius: 6px; padding: 6px; }
+  #protokoll { width: 1218px; max-width: 100%; height: 170px; overflow-y: auto; font-size: 13px; background: #1b2026; border-radius: 6px; padding: 6px; }
   #protokoll div { padding: 3px 4px; border-radius: 3px; cursor: pointer; color: #888; }
   #protokoll div.vorbei { color: #ddd; }
   #protokoll div.aktuell { background: #33404d; color: #fff; }
@@ -44,15 +44,16 @@
   <canvas id="feld"></canvas>
   <div id="protokoll"></div>
 </div>
-<div id="hinweis">Leertaste: Abspielen/Pause · Pfeiltasten: 1 Sekunde vor/zurück · Klick ins Protokoll springt zur Stelle.
+<div id="hinweis">Leertaste: Abspielen/Pause · Pfeiltasten: 1 Sekunde vor/zurück · Klick ins Protokoll springt zur Stelle.<br>
+Gelber Ring = trägt die Kugel · Lila Ring = Trick · „?“ = fällt auf eine Finte herein · Roter Ring = schlägt nach der Kugel · Weißer Ring = Zweikampf.
 Je höher die Kugel fliegt, desto größer wird sie und desto weiter ist sie von ihrem Schatten entfernt.</div>
 
 <script>
 const DATEN = /*DATEN*/null;
 
-const M = 17;                    // Pixel pro Meter
+const M = 19;                    // Pixel pro Meter
 const RAND = 30;                 // Rand in Pixel
-const XMIN = -6, XMAX = 56, YMAX = 20;
+const XMIN = -6, XMAX = 56, YMAX = DATEN.breite || 20;
 const fps = DATEN.schritte_pro_sekunde;
 const frames = DATEN.frames;
 const spieler = [];
@@ -69,7 +70,7 @@ document.getElementById("teamA").innerHTML = `<span class="farbe" style="backgro
 document.getElementById("teamB").innerHTML = `${DATEN.teams[1].name}<span class="farbe" style="background:${DATEN.teams[1].farbe}"></span>`;
 
 // Protokoll
-const wichtig = /TREFFER|KORB|ABGEFANGEN|FUMBLE|Endzone|Zeit abgelaufen/;
+const wichtig = /TREFFER|KORB|ABGEFANGEN|FUMBLE|Endzone|Zeit abgelaufen|fällt darauf herein|STEILPASS|aus der Hand/;
 const plist = document.getElementById("protokoll");
 DATEN.protokoll.forEach(([t, text]) => {
   const d = document.createElement("div");
@@ -97,24 +98,42 @@ function feldZeichnen() {
   g.strokeRect(px(-6), py(0), 62 * M, YMAX * M);
   // Ziellinien
   g.lineWidth = 3;
-  [0, 50].forEach(x => { g.beginPath(); g.moveTo(px(x), py(0)); g.lineTo(px(x), py(20)); g.stroke(); });
+  [0, 50].forEach(x => { g.beginPath(); g.moveTo(px(x), py(0)); g.lineTo(px(x), py(YMAX)); g.stroke(); });
   // Mittellinie und Startpunkt
   g.lineWidth = 1;
   g.setLineDash([6, 6]);
-  g.beginPath(); g.moveTo(px(25), py(0)); g.lineTo(px(25), py(20)); g.stroke();
+  g.beginPath(); g.moveTo(px(25), py(0)); g.lineTo(px(25), py(YMAX)); g.stroke();
   g.setLineDash([]);
   g.fillStyle = "white";
-  g.beginPath(); g.arc(px(25), py(10), 3, 0, 7); g.fill();
+  g.beginPath(); g.arc(px(25), py(YMAX / 2), 3, 0, 7); g.fill();
   // Körbe
   [-4, 54].forEach(x => {
-    g.fillStyle = "#555"; g.beginPath(); g.arc(px(x), py(10), 0.35 * M, 0, 7); g.fill();
-    g.strokeStyle = "#ff8a00"; g.lineWidth = 3; g.beginPath(); g.arc(px(x), py(10), 0.25 * M + 2, 0, 7); g.stroke();
+    g.fillStyle = "#555"; g.beginPath(); g.arc(px(x), py(YMAX / 2), 0.35 * M, 0, 7); g.fill();
+    g.strokeStyle = "#ff8a00"; g.lineWidth = 3; g.beginPath(); g.arc(px(x), py(YMAX / 2), 0.25 * M + 2, 0, 7); g.stroke();
   });
 }
 
+// Zwischenbild: zwischen zwei gespeicherten Schritten (20/s) weich überblenden,
+// damit die Ansicht so flüssig läuft, wie der Bildschirm kann (60 FPS und mehr).
+function winkelMisch(a, b, u) { let d = ((b - a + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI; return a + d * u; }
+function zwischenbild(z) {
+  const p = Math.min(frames.length - 1, Math.max(0, z * fps));
+  const i = Math.floor(p), j = Math.min(frames.length - 1, i + 1), u = p - i;
+  const a = frames[i], b = frames[j];
+  const f = a.slice();
+  for (let n = 0; n < 3; n++) f[n] = a[n] + (b[n] - a[n]) * u;
+  for (let n = 0; n < spieler.length; n++) {
+    const o = 3 + n * 4;
+    f[o] = a[o] + (b[o] - a[o]) * u;
+    f[o + 1] = a[o + 1] + (b[o + 1] - a[o + 1]) * u;
+    f[o + 2] = winkelMisch(a[o + 2], b[o + 2], u);
+    f[o + 3] = u < 0.5 ? a[o + 3] : b[o + 3];
+  }
+  return [f, i];
+}
+
 function zeichnen() {
-  const i = Math.min(frames.length - 1, Math.max(0, Math.floor(zeit * fps)));
-  const f = frames[i];
+  const [f, i] = zwischenbild(zeit);
   g.clearRect(0, 0, cv.width, cv.height);
   feldZeichnen();
 
@@ -140,6 +159,9 @@ function zeichnen() {
       if (aktion === "traegt") { g.strokeStyle = "#ffd34d"; g.lineWidth = 3; g.beginPath(); g.arc(X, Y, r + 3, 0, 7); g.stroke(); }
       if (aktion === "zweikampf") { g.strokeStyle = "#fff"; g.lineWidth = 2; g.beginPath(); g.arc(X, Y, r + 6, 0, 7); g.stroke(); }
       if (aktion === "wirft" || aktion === "faengt") { g.strokeStyle = "#9fe"; g.lineWidth = 2; g.beginPath(); g.arc(X, Y, r + 4, 0, 7); g.stroke(); }
+      if (aktion === "finte") { g.strokeStyle = "#c77dff"; g.lineWidth = 3; g.beginPath(); g.arc(X, Y, r + 5, 0, 7); g.stroke(); }
+      if (aktion === "getaeuscht") { g.fillStyle = "rgba(255,255,255,0.9)"; g.font = "bold 12px system-ui"; g.fillText("?", X + r + 4, Y - r - 2); }
+      if (aktion === "schlaegt") { g.strokeStyle = "#ff4d6d"; g.lineWidth = 2; g.beginPath(); g.arc(X, Y, r + 4, 0, 7); g.stroke(); }
     }
     g.fillStyle = "white"; g.font = "bold 11px system-ui"; g.textAlign = "center"; g.textBaseline = "middle";
     g.fillText(s.nummer, X, Y + (aktion === "liegt" ? 0 : 0));

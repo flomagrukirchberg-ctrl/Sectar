@@ -1,13 +1,13 @@
 """
-Teil 1 starten: eine Zone mit zwei erfundenen Testteams.
+Eine Zone mit zwei erfundenen Testteams spielen.
 
-    python start_teil1.py                 (3 gegen 3, Außenzone)
-    python start_teil1.py --a 2 --b 3     (2 gegen 3)
-    python start_teil1.py --mitte         (Mittelzone, Punkte 1,5-fach)
-    python start_teil1.py --seed 5        (immer dieselbe Zone)
-    python start_teil1.py --viele 200     (200 Zonen, nur Statistik)
+    python start.py                 (3 gegen 3, Außenzone)
+    python start.py --a 2 --b 3     (2 gegen 3)
+    python start.py --mitte         (Mittelzone, Punkte 1,5-fach)
+    python start.py --seed 5        (immer dieselbe Zone)
+    python start.py --viele 200     (200 Zonen, nur Statistik)
 
-Ergebnis: Protokoll im Terminal + ansicht_teil1.html (im Browser öffnen).
+Ergebnis: Protokoll im Terminal + ansicht.html (im Browser öffnen).
 """
 
 import argparse
@@ -15,25 +15,30 @@ import json
 import os
 import random
 
-from feld import DT
+from feld import BREITE, DT
 from spieler import AKTIONEN, zufallsspieler
 from zone import Team, Zone
 
 ORDNER = os.path.dirname(os.path.abspath(__file__))
 
 
+TYPEN_A = ["Spielmacher", "Sprinter", "Abwehrchef", "Techniker", "Allrounder"]
+TYPEN_B = ["Techniker", "Kraftpaket", "Allrounder", "Sprinter", "Abwehrchef"]
+
+
 def testteams(anzahl_a, anzahl_b, niveau_a=60, niveau_b=60):
-    a = [zufallsspieler(f"Test A{i+1}", n, niveau_a) for i, n in enumerate([4, 7, 10, 11, 14][:anzahl_a])]
-    b = [zufallsspieler(f"Test B{i+1}", n, niveau_b) for i, n in enumerate([3, 5, 8, 9, 12][:anzahl_b])]
+    a = [zufallsspieler(f"Test A{i+1}", n, niveau_a, TYPEN_A[i]) for i, n in enumerate([4, 7, 10, 11, 14][:anzahl_a])]
+    b = [zufallsspieler(f"Test B{i+1}", n, niveau_b, TYPEN_B[i]) for i, n in enumerate([3, 5, 8, 9, 12][:anzahl_b])]
     return Team("Blau", "#2f6fd6", 1, a), Team("Rot", "#d63a2f", -1, b)
 
 
 def ansicht_speichern(zone, datei):
     daten = {
         "teams": [{"name": t.name, "farbe": t.farbe,
-                   "spieler": [{"nummer": s.nummer, "name": s.name} for s in t.spieler]}
+                   "spieler": [{"nummer": s.nummer, "name": s.name, "typ": s.typ} for s in t.spieler]}
                   for t in zone.teams],
         "schritte_pro_sekunde": round(1 / DT),
+        "breite": BREITE,
         "aktionen": AKTIONEN,
         "protokoll": [[round(t, 2), text] for t, text in zone.protokoll],
         "punkte": zone.punkte,
@@ -67,6 +72,7 @@ if __name__ == "__main__":
             erg = z.spielen()
             ergebnisse[erg] = ergebnisse.get(erg, 0) + 1
             dauer += z.ende_bei
+            punkte = sum(z.punkte.values())
             for k, v in z.statistik.items():
                 summe[k] = summe.get(k, 0) + v
         n = args.viele
@@ -83,6 +89,6 @@ if __name__ == "__main__":
         for t, text in z.protokoll:
             print(f"{int(t // 60)}:{t % 60:04.1f}  {text}")
         print("\nPunkte:", z.punkte)
-        ziel = os.path.join(ORDNER, "ansicht_teil1.html")
+        ziel = os.path.join(ORDNER, "ansicht.html")
         ansicht_speichern(z, ziel)
         print("Ansicht gespeichert:", ziel)

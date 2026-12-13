@@ -12,7 +12,7 @@ Team mit richtung = -1 greift nach links an (Ziellinie x = 0).
 """
 
 LAENGE = 50.0          # Spielfläche
-BREITE = 20.0
+BREITE = 12.0          # 13.12.2026: zum Test von 20 auf 12 m verschmälert
 ENDZONE = 6.0
 KORB_ABSTAND = 4.0     # Korb steht 4 m hinter der Ziellinie
 KORB_HOEHE = 1.5

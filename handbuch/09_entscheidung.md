@@ -23,5 +23,5 @@ Status: Entwurf (13.12.2026)
 2. Jeder Werfer wirft **von der gegnerischen Ziellinie** in den **gegnerischen Korb** (Abstand 4 m). Es gibt keine Verteidiger.
 3. Die Teams werfen **abwechselnd**.
 4. Wer nach 5 Würfen mehr Treffer hat, gewinnt. Steht der Sieger vorher rechnerisch fest, endet das Korbwerfen sofort.
-5. **OFFEN:** Was passiert bei Gleichstand nach 5 Würfen?
-6. **OFFEN:** Wer darf werfen (nur Spieler, die bei Spielende auf dem Feld waren, oder alle aus dem Spieltagskader, die nicht gesperrt sind)?
+5. Steht es nach 5 Würfen gleich, wirft jedes Team abwechselnd **je einen weiteren Werfer**, bis ein Team trifft und das andere nicht.
+6. Werfen dürfen nur Spieler, die **am Ende auf dem Spielfeld** waren. **OFFEN:** Im Sudden Death stehen nur 3 Spieler pro Team auf dem Feld, es braucht aber 5 Werfer (siehe Chat).

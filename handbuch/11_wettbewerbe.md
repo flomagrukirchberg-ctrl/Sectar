@@ -35,7 +35,8 @@ Die Liga besteht aus **12 Teams**. Es gibt nur eine Liga, **keinen Auf- und Abst
 
 6. **Halbfinale:** Sieger VF 1 gegen Sieger VF 2, Sieger VF 3 gegen Sieger VF 4.
    - Trifft ein Gruppensieger auf einen Gruppenzweiten, hat der Gruppensieger Heimrecht.
-   - **OFFEN:** Heimrecht, wenn zwei Gruppensieger oder zwei Gruppenzweite aufeinandertreffen.
+   - Treffen zwei Gruppensieger oder zwei Gruppenzweite aufeinander, werden ihre **Gruppenphasen-Ergebnisse** verglichen: zuerst Punkte, dann die Reihenfolge aus 11.2 (Punktedifferenz, erzielte Spielpunkte, direkter Vergleich, Auswärtspunkte). Das bessere Team hat Heimrecht.
+   - Ist danach noch alles gleich, entscheidet das **Los**.
 7. **Finale:** immer in einem **neutralen Stadion**. **OFFEN:** welches Stadion.
 
 ## 11.4 Spielplan

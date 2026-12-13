@@ -1,6 +1,6 @@
 # Kapitel 3 – Teams, Kader, Wechsel
 
-Status: Entwurf (13.12.2026), offene Punkte markiert
+Status: bestätigt (13.12.2026)
 
 ## 3.1 Kader
 
@@ -29,7 +29,7 @@ Status: Entwurf (13.12.2026), offene Punkte markiert
 2. Der Kapitän **muss immer in der Mittelzone spielen**. Er darf weder bei der Aufstellung noch bei der Rotation in eine andere Zone.
 3. Der Trainer darf den Kapitän **bis zu zweimal pro Spiel** ändern (nur in den Pausen zwischen den Runden). Die Binde geht an den neuen Kapitän, der dann ebenfalls in der Mittelzone spielen muss.
 4. Wird der Kapitän ausgewechselt oder verletzt sich, geht die Binde an einen anderen Spieler. Das zählt **immer** als eine der zwei Kapitänsänderungen, auch bei Verletzung.
-5. **OFFEN:** Was passiert, wenn beide Änderungen schon verbraucht sind und der Kapitän ausfällt?
+5. Fällt der Kapitän aus, nachdem beide Änderungen verbraucht sind, hat das Team **keinen Kapitän mehr**. Dann darf niemand mehr mit dem Schiedsrichter sprechen, aber es muss auch niemand mehr in der Mittelzone spielen.
 6. Nur der Kapitän darf mit dem Schiedsrichter sprechen.
 
 Hinweis: Regeln wie diese können, wie in echten Sportarten, im Lauf der Jahrzehnte geändert werden.

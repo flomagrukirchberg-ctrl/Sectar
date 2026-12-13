@@ -31,7 +31,8 @@ Die Mittelzone ist **1,5-fach** so viel wert wie eine Außenzone. Damit lohnt es
 ## 5.4 Nach einem Treffer
 
 1. Nach einem Treffer wird die Kugel dieser Zone auf den **Startpunkt** zurückgelegt.
-2. **OFFEN:** Geht das Spiel in dieser Zone in derselben Runde weiter (mehrere Treffer pro Zone und Runde möglich) oder ist die Zone für diese Runde beendet?
+2. Nach einem Treffer ist die **Zone für diese Runde beendet**. Pro Zone und Runde gibt es also höchstens einen Treffer.
+3. Die Spieler dieser Zone haben Pause, bis die Runde endet.
 
 ## 5.5 Kugel bleibt liegen
 

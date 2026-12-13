@@ -10,7 +10,7 @@ Status: bestätigt (13.12.2026)
 
 ## 4.2 Ablauf einer Runde
 
-1. Vor der Runde verteilt jeder Trainer **geheim** seine 7 Spieler auf die drei Zonen (mindestens 1 pro Zone; der Kapitän immer in der Mittelzone) und wählt pro Zone eine Taktik (Angriff, Verteidigung, Konter). Optional setzt er den Fokus-Joker.
+1. Vor der Runde verteilt jeder Trainer **geheim** seine 7 Spieler auf die drei Zonen (mindestens 1 pro Zone; der Kapitän immer in der Mittelzone). Optional setzt er den Fokus-Joker. Wie ein Team taktisch spielt, entscheidet allein der Trainer; dafür gibt es keine Regeln.
 2. Beide Aufstellungen werden **gleichzeitig aufgedeckt**.
 3. Pfiff: Alle drei Zonen starten **gleichzeitig**.
 4. Eine Zone ist für diese Runde **beendet**, sobald in ihr ein Treffer erzielt wurde. Jede Zone wird pro Runde höchstens einmal gespielt.

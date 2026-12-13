@@ -19,7 +19,9 @@ Status: bestätigt (13.12.2026)
    - Die Kugel ist **vollständig hinter der gegnerischen Ziellinie** (wie beim Tor im Fußball).
    - Ein Spieler des angreifenden Teams **berührt die Kugel** in diesem Moment.
 2. Der Spieler selbst muss **nicht** hinter der Linie sein. Er darf z. B. vor der Linie stehen und die Kugel über die Linie halten.
-3. Rollt oder fliegt die Kugel über die Linie, ohne dass ein Angreifer sie in diesem Moment berührt, ist das **kein Treffer**. Die Kugel bleibt im Spiel.
+3. Rollt oder fliegt die Kugel über die Linie, ohne dass ein Angreifer sie in diesem Moment berührt, ist das **kein Treffer**.
+4. **Kugel in der Endzone am Boden:** Berührt die Kugel hinter der Ziellinie den **Boden**, ohne dass ein Treffer erzielt wurde, ist die **Zone für diese Runde beendet**. Kein Team bekommt Punkte. (Fängt ein Verteidiger die Kugel in der Endzone, bevor sie den Boden berührt, läuft das Spiel weiter.)
+5. **OFFEN:** Wo startet die Kugel in der nächsten Runde, wenn die Zone so beendet wurde?
 
 ## 6.4 Fumble
 
@@ -41,4 +43,4 @@ Status: bestätigt (13.12.2026)
 
 1. Auf den Korb darf **nur von der Spielfläche aus** geworfen werden (vor der Ziellinie).
 2. Ein Wurf aus der Endzone zählt nicht. (In der Praxis kommt das kaum vor: Berührt ein Angreifer die Kugel hinter der Linie, ist das bereits ein Treffer über die Linie und die Zone ist für diese Runde beendet.)
-3. Fliegt ein Korbwurf über die Linie und verfehlt den Korb, ist das kein Linien-Treffer (kein Angreifer berührt die Kugel hinter der Linie). Die Kugel bleibt im Spiel.
+3. Fliegt ein Korbwurf über die Linie und verfehlt den Korb, ist das kein Linien-Treffer. Landet die Kugel in der Endzone am Boden, ist die Zone beendet (siehe 6.3.4).

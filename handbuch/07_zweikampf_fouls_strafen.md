@@ -51,6 +51,8 @@ Jeder Kontakt, der gegen 7.3 verstößt, aber ungefährlich ist:
 
 **Strafe:** Zeitstrafe für den **Rest der laufenden Runde und die gesamte nächste Runde**. Das Team spielt so lange mit einem Spieler weniger (in der laufenden Runde in dieser Zone, in der nächsten Runde bei der Aufstellung) und darf ihn nicht ersetzen. Dazu Ballbesitz wie bei Stufe 1.
 
+- Eine Zeitstrafe aus Runde 7 **verfällt mit dem Spielende**. Im Cup-K.-o. gilt sie stattdessen für das Sudden Death.
+
 ### Stufe 3 – Platzverweis
 
 - **Jeder Kontakt gegen Kopf oder Hals**, egal womit und ob absichtlich oder als Versuch
@@ -65,6 +67,7 @@ Jeder Kontakt, der gegen 7.3 verstößt, aber ungefährlich ist:
 - Beispiel: Platzverweis in Runde 3 → gesperrt für den Rest von Runde 3, die Runden 4–7 dieses Spiels und die Runden 1–2 des nächsten Spiels im selben Wettbewerb.
 - Wettbewerbe sind getrennt: Eine Sperre aus dem **Cup** gilt nur im Cup, eine Sperre aus der **Liga** nur in der Liga.
 - Der gesperrte Spieler darf im laufenden Spiel **nicht ersetzt** werden.
+- Im nächsten Spiel darf ein gesperrter Spieler im Spieltagskader stehen und auf der Bank sitzen. Er darf erst eingewechselt werden, wenn seine Sperre abgelaufen ist (normaler Wechsel).
 - Sperren **verfallen nicht** am Saisonende, sie gelten in der nächsten Saison weiter (im selben Wettbewerb).
 
 ## 7.5 Strafpunkt

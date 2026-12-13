@@ -105,6 +105,7 @@ class Zone:
                     s.ziel = (s.x, s.y)
                     s.tempo_wunsch = 0.3
             for s in self.alle:
+                s.kugel_pos = (self.kugel.x, self.kugel.y)
                 s.bewegen(self.t, s is self.kugel.traeger)
             self._koerper_trennen()
             self.kugel.schritt(self.t)

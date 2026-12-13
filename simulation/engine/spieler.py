@@ -158,6 +158,12 @@ class Spieler:
         # Körper drehen: zum Blickpunkt, sonst in Laufrichtung. Drehen braucht Zeit.
         if self.schaut_auf is not None:
             soll = math.atan2(self.schaut_auf[1] - self.y, self.schaut_auf[0] - self.x)
+        elif dist < 1.5 and getattr(self, "kugel_pos", None) and not traegt_kugel:
+            # Am Ziel angekommen / fast stehend: zur Kugel schauen
+            soll = math.atan2(self.kugel_pos[1] - self.y, self.kugel_pos[0] - self.x)
+        elif self.tempo() < 2.0 and dist > 0.3:
+            # langsam/stehend: zuerst den Körper dorthin drehen, wo er hinwill
+            soll = math.atan2(dy, dx)
         elif self.tempo() > 0.5:
             soll = math.atan2(self.vy, self.vx)
         else:

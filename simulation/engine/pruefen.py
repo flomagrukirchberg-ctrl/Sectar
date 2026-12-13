@@ -25,6 +25,7 @@ zaehler = {
     "Pass direkt in einen Gegner (abgefangen < 2 m)": 0,
 }
 entscheidungen = 0
+weg_schauen = [0, 0]   # [schaut weg, alle Momente] - stehende Spieler nahe einer freien Kugel
 zonen_dauer = 0.0
 
 for i in range(anzahl):
@@ -57,6 +58,14 @@ for i in range(anzahl):
         orig_auf()
         if z.ende_bei is not None:
             return
+        k = z.kugel
+        if k.frei() and z.ruhend_fuer is None:
+            for s in z.alle:
+                if not s.liegt(z.t) and s.tempo() < 0.8 and math.hypot(k.x - s.x, k.y - s.y) < 12:
+                    weg_schauen[1] += 1
+                    w = abs((math.atan2(k.y - s.y, k.x - s.x) - s.blick + math.pi) % (2 * math.pi) - math.pi)
+                    if w > math.radians(100):
+                        weg_schauen[0] += 1
         tr = z.kugel.traeger
         if tr and not tr.liegt(z.t):
             r = tr.team.richtung
@@ -91,3 +100,4 @@ for i in range(anzahl):
 print(f"{anzahl} Zonen (3 gegen 3), Ø Dauer {zonen_dauer / anzahl:.1f} s, {entscheidungen} Entscheidungen von Kugelträgern\n")
 for name, n in zaehler.items():
     print(f"  {n:5d}  ({n / anzahl:5.2f} pro Zone)  {name}")
+print(f"  {weg_schauen[0] / max(weg_schauen[1], 1) * 100:5.1f} %  der Momente: Spieler steht nahe einer freien Kugel und schaut von ihr weg")

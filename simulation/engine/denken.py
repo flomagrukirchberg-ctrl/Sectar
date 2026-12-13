@@ -705,21 +705,36 @@ def _druck_machen(zone, d, tr, ra):
 # Freie Kugel und nach Aus
 # ----------------------------------------------------------------------
 def _freie_kugel(zone):
+    """Freie oder fliegende Kugel: Wer sie (fast) rechtzeitig erreicht, geht hin.
+    Die anderen sichern torseitig ab - mit Blick zur Kugel, damit sie reagieren können."""
     k = zone.kugel
     t = zone.t
     ziel = k.landepunkt()
     empfaenger = k.wurf.get("empfaenger") if k.wurf else None
+    # Wie lange fliegt die Kugel noch?
+    if k.am_boden():
+        restflug = 0.0
+    else:
+        restflug = (k.vz + math.sqrt(max(0.0, k.vz * k.vz + 2 * 9.81 * max(k.z - 1.2, 0)))) / 9.81
     for team in zone.teams:
         frei = [s for s in team.spieler if not s.liegt(t) and t >= s.getaeuscht_bis]
         frei.sort(key=lambda s: zeit_bis(s, ziel))
+        eigene = ziellinie(-team.richtung)
         for i, s in enumerate(frei):
-            s.schaut_auf = None
-            if s is empfaenger or i < 2:
+            erreichbar = zeit_bis(s, ziel) < restflug + 0.4 + 0.3 * s.wert("antizipation")
+            if s is empfaenger or i < 2 or erreichbar:
                 s.ziel, s.tempo_wunsch, s.plan = ziel, 1.0, "zur_kugel"
-            else:
-                eigene = ziellinie(-team.richtung)
-                s.ziel = ((ziel[0] * 2 + eigene) / 3, s.y)
-                s.tempo_wunsch, s.plan = 0.7, "absichern"
+                s.schaut_auf = None
+                continue
+            # Absichern: 4-6 m torseitig der Kugel, nicht irgendwo weit hinten
+            tiefe = 4.0 + 2.0 * s.wert("stellungsspiel")
+            richtung_eigene = 1.0 if eigene > ziel[0] else -1.0
+            zx = ziel[0] + richtung_eigene * tiefe
+            zy = ziel[1] + (s.y - ziel[1]) * 0.5
+            s.ziel = (zx, max(0.8, min(BREITE - 0.8, zy)))
+            s.tempo_wunsch, s.plan = 0.9, "absichern"
+            # Weit weg: umdrehen und sprinten. Nah dran: Blick zur Kugel (rückwärts/seitwärts)
+            s.schaut_auf = None if dist(pos(s), s.ziel) > 6.0 else (k.x, k.y)
 
 
 def _nach_aus(zone):

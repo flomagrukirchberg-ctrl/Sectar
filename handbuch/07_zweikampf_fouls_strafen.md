@@ -1,6 +1,6 @@
 # Kapitel 7 – Zweikampf, Fouls und Strafen
 
-Status: Entwurf (13.12.2026), genaue Definitionen zur Prüfung durch Florian
+Status: bestätigt (13.12.2026)
 
 ## 7.1 Grundsatz
 
@@ -44,7 +44,7 @@ Jeder Kontakt, der gegen 7.3 verstößt, aber ungefährlich ist:
 
 ### Stufe 2 – Verwarnung (Zeitstrafe)
 
-- **Umreißen von hinten** (**OFFEN:** soll von hinten wirklich immer Stufe 2 sein?)
+- **Umreißen von hinten**
 - **Beinstellen**
 - **Taktisches Foul:** ein Foul der Stufe 1, das eine **klare Trefferchance** verhindert
 - **Drittes leichtes Foul** desselben Spielers im selben Spiel
@@ -64,7 +64,8 @@ Jeder Kontakt, der gegen 7.3 verstößt, aber ungefährlich ist:
 - Beispiel: Platzverweis in Runde 7 eines Ligaspiels → gesperrt für den Rest von Runde 7 und die Runden 1–6 des nächsten **Ligaspiels**.
 - Beispiel: Platzverweis in Runde 3 → gesperrt für den Rest von Runde 3, die Runden 4–7 dieses Spiels und die Runden 1–2 des nächsten Spiels im selben Wettbewerb.
 - Wettbewerbe sind getrennt: Eine Sperre aus dem **Cup** gilt nur im Cup, eine Sperre aus der **Liga** nur in der Liga.
-- **OFFEN:** Darf der gesperrte Spieler im laufenden Spiel ersetzt werden? Verfällt eine Sperre am Saisonende?
+- Der gesperrte Spieler darf im laufenden Spiel **nicht ersetzt** werden.
+- Sperren **verfallen nicht** am Saisonende, sie gelten in der nächsten Saison weiter (im selben Wettbewerb).
 
 ## 7.5 Strafpunkt
 

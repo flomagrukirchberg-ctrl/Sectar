@@ -750,9 +750,12 @@ def _nach_aus(zone):
         if s is not holer:
             s.ziel = (k.x + team.richtung * 6, BREITE / 2 + (s.y - BREITE / 2) * 0.8)
             s.tempo_wunsch = 0.6
+    abstand = zone.ruhend_abstand
     for g in zone.gegner(team).spieler:
         d = dist(pos(g), (k.x, k.y))
-        if d < 3.5:
-            g.ziel = (k.x + (g.x - k.x) / (d or 0.1) * 4.0, k.y + (g.y - k.y) / (d or 0.1) * 4.0)
+        if d < abstand + 0.5:
+            g.ziel = (k.x + (g.x - k.x) / (d or 0.1) * (abstand + 1.0), k.y + (g.y - k.y) / (d or 0.1) * (abstand + 1.0))
         else:
-            g.ziel = (k.x - team.richtung * -4.0, BREITE / 2)
+            g.ziel = (k.x + team.richtung * (abstand + 1.0), g.y)
+        g.schaut_auf = (k.x, k.y)
+        g.tempo_wunsch = 0.6

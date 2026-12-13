@@ -47,7 +47,7 @@ def pos(s):
 
 class Zone:
     def __init__(self, team_a, team_b, kugel_x=LAENGE / 2, kugel_y=BREITE / 2,
-                 zonenart="aussen", dauer=RUNDENZEIT):
+                 zonenart="aussen", dauer=RUNDENZEIT, anstoss=None):
         self.teams = [team_a, team_b]
         self.alle = team_a.spieler + team_b.spieler
         self.kugel = Kugel(kugel_x, kugel_y)
@@ -61,6 +61,9 @@ class Zone:
         self.ende_bei = None
         self.torschuetze = None
         self.ruhend_fuer = None
+        self.ruhend_abstand = 3.0      # so weit müssen Gegner von einer ruhenden Kugel weg bleiben
+        # Anstoß (Handbuch 4.3): dieses Team bekommt die Kugel, Gegner mindestens 5 m weg
+        self.anstoss = anstoss or team_a
         self.statistik = {k: 0 for k in ["paesse", "steilpaesse", "angekommen", "abgefangen", "verloren",
                                           "zweikaempfe", "umgeworfen", "fumbles", "herausgeschlagen",
                                           "finten", "finten_geglueckt", "aus", "korbwuerfe"]}
@@ -81,14 +84,28 @@ class Zone:
         return f"{s.team.name} Nr. {s.nummer}"
 
     def _aufstellen(self):
+        """Anstoß: Das Anstoßteam steht rund um die Kugel, das andere mindestens 5 m entfernt."""
         k = self.kugel
         for team in self.teams:
             n = len(team.spieler)
+            r = team.richtung
             for i, s in enumerate(team.spieler):
-                x = k.x - team.richtung * (5.0 + random.uniform(0, 4))
-                s.x = max(-5.5, min(55.5, x))
-                s.y = BREITE * (i + 1) / (n + 1) + random.uniform(-0.8, 0.8)
-                s.blick = 0.0 if team.richtung == 1 else math.pi
+                if team is self.anstoss:
+                    # einer hinter der Kugel, die anderen schräg dahinter links und rechts
+                    if i == 0:
+                        x, y = k.x - r * 2.5, k.y
+                    else:
+                        seite = 1 if i % 2 else -1
+                        x, y = k.x - r * (0.5 + 0.5 * (i // 2)), k.y + seite * (2.0 + 1.5 * (i // 2))
+                else:
+                    # auf der eigenen Seite (Richtung eigene Linie), mindestens 5 m entfernt
+                    x = k.x - r * (5.5 + random.uniform(0.0, 2.0))
+                    y = BREITE * (i + 1) / (n + 1) + random.uniform(-0.5, 0.5)
+                s.x = max(-ENDZONE + 0.5, min(LAENGE + ENDZONE - 0.5, x))
+                s.y = max(0.5, min(BREITE - 0.5, y))
+                s.blick = 0.0 if r == 1 else math.pi
+        self.ruhend_fuer = self.anstoss
+        self.ruhend_abstand = 5.0
 
     # ------------------------------------------------------------------
     # Hauptschleife
@@ -289,8 +306,12 @@ class Zone:
         s.naechste_entscheidung = self.t + s.reaktion_sek() * 0.5
         if self.ruhend_fuer is not None:
             self.ruhend_fuer = None
-            s.einwurf_bis = self.t + 2.0
-            self.log(f"{self.name(s)} setzt das Spiel fort")
+            if self.ruhend_abstand >= 5.0:
+                self.log(f"Anstoß: {self.name(s)} nimmt die Kugel auf")
+            else:
+                s.einwurf_bis = self.t + 2.0
+                self.log(f"{self.name(s)} setzt das Spiel fort")
+            self.ruhend_abstand = 3.0
             return
         if wurf and wurf.get("art") in ("pass", "steilpass", "bogenpass", "rollpass"):
             if wurf["werfer"].team is s.team:

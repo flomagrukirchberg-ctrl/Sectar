@@ -19,11 +19,15 @@ Status: bestätigt (13.12.2026)
 
 ## 4.3 Start in einer Zone
 
-1. Es gibt **keinen Münzwurf** um den Ballbesitz.
-2. Zu Beginn jeder Runde stellen sich beide Teams in jeder Zone **mindestens 5 m von der Kugel entfernt** auf, jedes Team auf seiner eigenen Seite der Kugel.
-3. Beim Pfiff laufen alle los. **Wer zuerst bei der Kugel ist, bekommt sie.**
-4. Liegt die Kugel (wegen „Kugel bleibt liegen“) so nah an einer Ziellinie, dass das verteidigende Team keine 5 m Platz hat, stellt es sich in seiner Endzone auf.
-5. Mögliche spätere Regeländerung: Münzwurf statt Wettlauf.
+(geändert am 13.12.2026: kein Wettlauf mehr zur Kugel)
+
+1. Jede Runde hat ein Team den **Anstoß**: Das **Heimteam in den Runden 1, 3, 5, 7 und 9**, das Gastteam in den Runden 2, 4, 6 und 8. Das Heimteam hat damit 5-mal, das Gastteam 4-mal Anstoß.
+2. Der Anstoß gilt in **allen drei Zonen** dieser Runde.
+3. Die Kugel liegt auf dem Startpunkt (bzw. dort, wo sie nach „Kugel bleibt liegen“ liegt). Niemand hält sie in der Hand.
+4. Das Anstoßteam stellt sich **rund um die Kugel** auf, auf seiner Seite. Das andere Team stellt sich **mindestens 5 m von der Kugel entfernt** auf seiner Seite auf.
+5. Beim Pfiff nimmt ein Spieler des Anstoßteams die Kugel auf. Erst wenn er sie berührt hat, darf das andere Team näher als 5 m herankommen und angreifen.
+6. Liegt die Kugel so nah an einer Ziellinie, dass das andere Team keine 5 m Platz hat, stellt es sich in seiner Endzone auf.
+7. Auf neutralem Platz (z. B. Cupfinale) entscheidet ein Münzwurf, wer in Runde 1 Anstoß hat.
 
 ## 4.4 Seiten
 

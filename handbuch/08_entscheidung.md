@@ -14,7 +14,7 @@ Status: bestätigt (13.12.2026)
 2. Jedes Team stellt **geheim 3 Spieler** auf. Dann wird gleichzeitig aufgedeckt.
    - Der **aktuelle Kapitän** muss unter den 3 sein. In der Pause vor dem Sudden Death darf die Binde noch gewechselt werden (zählt als Kapitänsänderung); dann muss der neue Kapitän dabei sein.
    - Eine Zeitstrafe aus Runde 9 gilt im Sudden Death weiter.
-3. Start wie in jeder Runde (Kugel auf dem Startpunkt der Mittelzone, Wettlauf zur Kugel).
+3. Start wie in jeder Runde (Kugel auf dem Startpunkt der Mittelzone). **Anstoß hat das Team, das im regulären Spiel den letzten Treffer erzielt hat** (geändert am 13.12.2026).
 4. Spielzeit: **3 Minuten** (plus Nachspielzeit nach Kapitel 4.5).
 5. **Der erste Treffer entscheidet** das Spiel.
 6. Fällt kein Treffer, folgt das Korbwerfen (8.3).

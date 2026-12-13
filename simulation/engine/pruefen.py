@@ -64,7 +64,9 @@ for i in range(anzahl):
                 if not s.liegt(z.t) and s.tempo() < 0.8 and math.hypot(k.x - s.x, k.y - s.y) < 12:
                     weg_schauen[1] += 1
                     w = abs((math.atan2(k.y - s.y, k.x - s.x) - s.blick + math.pi) % (2 * math.pi) - math.pi)
-                    if w > math.radians(100):
+                    # nur zählen, wenn er schon länger als 0,5 s wegschaut (nicht beim Umdrehen)
+                    s._weg = getattr(s, "_weg", 0) + 1 if w > math.radians(100) else 0
+                    if s._weg > 10:
                         weg_schauen[0] += 1
         tr = z.kugel.traeger
         if tr and not tr.liegt(z.t):
@@ -100,4 +102,4 @@ for i in range(anzahl):
 print(f"{anzahl} Zonen (3 gegen 3), Ø Dauer {zonen_dauer / anzahl:.1f} s, {entscheidungen} Entscheidungen von Kugelträgern\n")
 for name, n in zaehler.items():
     print(f"  {n:5d}  ({n / anzahl:5.2f} pro Zone)  {name}")
-print(f"  {weg_schauen[0] / max(weg_schauen[1], 1) * 100:5.1f} %  der Momente: Spieler steht nahe einer freien Kugel und schaut von ihr weg")
+print(f"  {weg_schauen[0] / max(weg_schauen[1], 1) * 100:5.1f} %  der Momente: Spieler steht nahe einer freien Kugel und schaut länger als 0,5 s von ihr weg")

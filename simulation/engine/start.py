@@ -15,7 +15,7 @@ import json
 import os
 import random
 
-from feld import BREITE, DT
+from feld import BREITE, DT, ENDZONE, KORB_ABSTAND, LAENGE
 from spieler import AKTIONEN, zufallsspieler
 from zone import Team, Zone
 
@@ -39,6 +39,9 @@ def ansicht_speichern(zone, datei):
                   for t in zone.teams],
         "schritte_pro_sekunde": round(1 / DT),
         "breite": BREITE,
+        "laenge": LAENGE,
+        "endzone": ENDZONE,
+        "korb_abstand": KORB_ABSTAND,
         "aktionen": AKTIONEN,
         "protokoll": [[round(t, 2), text] for t, text in zone.protokoll],
         "punkte": zone.punkte,

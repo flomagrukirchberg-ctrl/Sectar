@@ -22,7 +22,7 @@ Status: bestätigt (13.12.2026)
 ## 8.3 Korbwerfen
 
 1. Jedes Team bestimmt **3 Werfer** aus den Spielern, die **am Ende des Sudden Death auf dem Feld** waren.
-2. Jeder Werfer wirft **von der gegnerischen Ziellinie** in den **gegnerischen Korb** (Abstand 4 m). Es gibt keine Verteidiger.
+2. Jeder Werfer wirft **von der gegnerischen Ziellinie** in den **gegnerischen Korb** (Abstand 5 m). Es gibt keine Verteidiger.
 3. Die Teams werfen **abwechselnd**.
 4. Wer nach 3 Würfen mehr Treffer hat, gewinnt. Steht der Sieger vorher rechnerisch fest, endet das Korbwerfen sofort.
 5. Steht es nach 3 Würfen gleich, wirft jedes Team abwechselnd **je einen weiteren Werfer**, bis ein Team trifft und das andere nicht.

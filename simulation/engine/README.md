@@ -39,9 +39,14 @@ python start.py --viele 200     # 200 Zonen, nur Statistik
 - Mitspieler: freilaufen, Tiefe, hinterlaufen, hinten anbieten, Ball fordern.
 - Abwehr: stellen, abdrängen, angreifen (mit Verfolgungswinkel), Kugel herausschlagen (auch von hinten), absichern, Mann-/Raumdeckung, Passwege zustellen, zurückkommen, Reflex bei Körperkontakt.
 - Rückwärts/seitwärts laufen ist langsamer, Körper drehen braucht Zeit.
-- Zone 12 m breit (Test).
+- Zone 55 × 12 m, Endzone 7 m, Korb 5 m hinter der Linie (13.12.2026).
+- Regel: Wer umgeworfen wird, muss die Kugel loslassen; jeder darf sie aufheben.
+- Positionswert: Jede Position wird danach bewertet, ob der Weg bis zur Linie frei ist (gleicher Maßstab für Laufen, Passen, Tricks).
+- Festhalten hält den Träger wirklich fest, bis er umgeworfen wird oder sich losreißt.
 - Alle ca. 80 Werte angelegt (`spieler.py`), Spielertypen für Testspieler.
 - Ansicht: Zwischenbilder (läuft mit Bildschirm-FPS, z. B. 60), Markierungen für Tricks/Täuschung/Herausschlagen.
 
 **Bekannte Probleme:** Zonen enden nach ca. 10 s, ca. 90 % mit Treffer; bei freier Kugel Knäuelbildung; viele Pässe kommen nicht an.
-Regel-Tests in `zone.py` (`UMWERFEN_REGEL`, `TRAGE_LIMIT`) – noch nicht entschieden, Standard = wie Handbuch.
+Regel-Test in `zone.py`: `TRAGE_LIMIT` (Standard None = unbegrenzt).
+
+Messung (gestellt, gleich starke Allrounder): 1v1 Angriff trifft 77 %; 3v3 Angriff 46 %, Abwehr erobert und trifft 44 %, kein Treffer 10 %. Zonen dauern aber nur ca. 10 s.

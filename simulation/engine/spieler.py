@@ -8,7 +8,7 @@ Alle Werte können später durch Training steigen und mit dem Alter sinken (Liga
 import math
 import random
 
-from feld import DT
+from feld import DT, ENDZONE, LAENGE
 
 WERTE = {
     "tricks": ["koerpertaeuschung", "uebersteiger", "drehung", "tempowechsel", "haken",
@@ -129,6 +129,8 @@ class Spieler:
         v_max = self.max_tempo(traegt_kugel) * self.tempo_wunsch
         if t < self.stolpert_bis:
             v_max *= 0.35
+        if t < getattr(self, "festgehalten_bis", 0):
+            v_max = min(v_max, 0.8)
         # Rückwärts und seitwärts ist man langsamer als vorwärts
         if dist > 0.01:
             cos_b = (dx * math.cos(self.blick) + dy * math.sin(self.blick)) / dist
@@ -151,7 +153,7 @@ class Spieler:
         self.vy += ay
         self.x += self.vx * DT
         self.y += self.vy * DT
-        self.x = max(-6.0, min(56.0, self.x))
+        self.x = max(-ENDZONE, min(LAENGE + ENDZONE, self.x))
         self.y = max(-1.5, min(13.5, self.y))
         # Körper drehen: zum Blickpunkt, sonst in Laufrichtung. Drehen braucht Zeit.
         if self.schaut_auf is not None:

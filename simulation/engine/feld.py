@@ -2,19 +2,19 @@
 Das Feld einer Zone (Maße aus Handbuch Kapitel 1).
 
 Koordinaten in Metern, von oben gesehen:
-- x: entlang der Zone. Linke Ziellinie bei x = 0, rechte Ziellinie bei x = 50.
-     Die Endzonen gehen von -6 bis 0 und von 50 bis 56.
-- y: quer über die Zone, von 0 bis 20.
+- x: entlang der Zone. Linke Ziellinie bei x = 0, rechte Ziellinie bei x = 55.
+     Die Endzonen gehen von -7 bis 0 und von 55 bis 62.
+- y: quer über die Zone, von 0 bis 12.
 - z: Höhe über dem Rasen.
 
-Team mit richtung = +1 greift nach rechts an (Ziellinie x = 50),
+Team mit richtung = +1 greift nach rechts an (Ziellinie x = 55),
 Team mit richtung = -1 greift nach links an (Ziellinie x = 0).
 """
 
-LAENGE = 50.0          # Spielfläche
+LAENGE = 55.0          # Spielfläche (13.12.2026: 50 -> 55 m)
 BREITE = 12.0          # 13.12.2026: zum Test von 20 auf 12 m verschmälert
-ENDZONE = 6.0
-KORB_ABSTAND = 4.0     # Korb steht 4 m hinter der Ziellinie
+ENDZONE = 7.0          # 13.12.2026: 6 -> 7 m
+KORB_ABSTAND = 5.0     # Korb steht 5 m hinter der Ziellinie (13.12.2026: 4 -> 5 m)
 KORB_HOEHE = 1.5
 KORB_RADIUS = 0.25     # Innendurchmesser 50 cm
 KUGEL_RADIUS = 0.125   # Durchmesser 25 cm

@@ -96,6 +96,40 @@ def abfangpunkt(d, ziel):
     return ziel.x + ziel.vx * 4.0, ziel.y + ziel.vy * 4.0
 
 
+def durchbruch(p, vmax, r, gegner, t_start=0.0, jetzt=0.0):
+    """Wie sicher kommt ein Läufer von Punkt p bis über die Linie?
+    Prüft mehrere Wege (gerade, schräg) und gibt den Vorsprung in Sekunden für den besten Weg zurück.
+    Positiv = er ist überall vor den Gegnern dort, negativ = ein Gegner kommt vorher hin."""
+    linie = ziellinie(r)
+    beste = -9.0
+    for dy in (0.0, -3.0, 3.0, -5.5, 5.5):
+        zx = linie + r * 0.8
+        zy = max(0.8, min(BREITE - 0.8, p[1] + dy))
+        laenge = math.hypot(zx - p[0], zy - p[1])
+        if laenge < 0.3:
+            return 9.0
+        knappste = 9.0
+        for anteil in (0.25, 0.5, 0.75, 1.0):
+            qx, qy = p[0] + (zx - p[0]) * anteil, p[1] + (zy - p[1]) * anteil
+            ts = t_start + laenge * anteil / vmax
+            for g in gegner:
+                tg = math.hypot(g.x - qx, g.y - qy) / g.max_tempo() + g.reaktion_sek() * 0.6
+                if jetzt < g.getaeuscht_bis:
+                    tg += g.getaeuscht_bis - jetzt
+                knappste = min(knappste, tg - ts)
+        beste = max(beste, knappste)
+    return beste
+
+
+def wert_position(p, vmax, r, gegner, t_start=0.0, jetzt=0.0):
+    """Wie gut ist es, mit der Kugel an Punkt p zu stehen? (gleicher Maßstab für Laufen und Passen)"""
+    vorsprung = durchbruch(p, vmax, r, gegner, t_start, jetzt)
+    chance = max(0.0, min(1.0, 0.5 + vorsprung * 0.9))      # 0 s Vorsprung = 50:50
+    bis = max(0.0, (ziellinie(r) - p[0]) * r)
+    frei = min([math.hypot(g.x - p[0], g.y - p[1]) for g in gegner] or [9.0])
+    return chance * TREFFER_WERT + (1 - chance) * (-bis * 0.4 + min(frei, 5.0) * 0.6)
+
+
 def zeit_bis(s, p):
     return dist(pos(s), p) / s.max_tempo() + s.reaktion_sek() * 0.5
 
@@ -181,6 +215,7 @@ def _traeger(zone, s):
         return
 
     hier_gefahr = _gefahr(zone, s, pos(s), 0.0, gegner)
+    wert_hier = wert_position(pos(s), vmax, r, gegner, 0.0, t)
     # Tragezeit-Grenze: kurz vor Ablauf muss er abspielen
     import zone as zone_modul
     limit = zone_modul.TRAGE_LIMIT
@@ -200,24 +235,20 @@ def _traeger(zone, s):
         richtung = (0.0 if r == 1 else math.pi) + w
         laenge = 4.0
         p = (s.x + math.cos(richtung) * laenge, s.y + math.sin(richtung) * laenge)
-        gewinn = (p[0] - s.x) * r
         zeit = laenge / vmax
         gefahr = _gefahr(zone, s, p, zeit, gegner)
-        wert = gewinn - gefahr * VERLUST_WERT * (1.1 - 0.5 * risiko)
+        wert = wert_position(p, vmax, r, gegner, zeit, t) - gefahr * VERLUST_WERT * (1.1 - 0.5 * risiko)
         # Seitenlinie = Ballverlust
         if not im_feld(p[1], 0.6):
             wert -= 10.0
         elif not im_feld(p[1], 1.5):
             wert -= 2.0
-        # Kommt er damit über die Linie?
-        if (p[0] - linie) * r > 0.3 and gefahr < 0.8:
-            wert += TREFFER_WERT
         ziel = (s.x + math.cos(richtung) * 8, s.y + math.sin(richtung) * 8)
         name = "laufen" if abs(winkel_grad) <= 12 else ("ausweichen" if abs(winkel_grad) <= 80 else "abdrehen")
         optionen.append((wert, name, _lauf(s, ziel, 1.0)))
 
     # --- Warten / abschirmen (Zeit gewinnen, bis Mitspieler kommen) ---
-    wert = -hier_gefahr * VERLUST_WERT * 0.6 + (1.5 if mitspieler else 0) - 0.5
+    wert = wert_hier - hier_gefahr * VERLUST_WERT * 0.6 + (1.0 if mitspieler else 0) - 1.5
     optionen.append((wert, "abschirmen", _lauf(s, (s.x - r * 0.5, s.y), 0.4)))
 
     # --- Tricks gegen den nächsten Gegner vor ihm ---
@@ -234,9 +265,10 @@ def _traeger(zone, s):
             if art == "tempowechsel" and not (2.5 < d < 7.0):
                 continue
             p = _trick_chance(s, naechster, art)
-            # Ein Trick lohnt sich nur, wenn der Weg sonst zu ist (hier_gefahr) - sonst einfach laufen
-            wert = (p * (5.0 + 2.0 * kreativ) - (1 - p) * VERLUST_WERT * 0.6
-                    + min(hier_gefahr, 1.5) * 3.0 + kreativ * 0.5 - 3.0)
+            # Gelingt der Trick, ist dieser Gegner für einen Moment aus dem Spiel
+            ohne = [g for g in gegner if g is not naechster]
+            danach = wert_position((s.x + r * 3.0, s.y), vmax, r, ohne, 0.6, t)
+            wert = p * danach - (1 - p) * VERLUST_WERT * 0.6 + kreativ * 1.0 - 1.0
             optionen.append((wert, f"trick:{art}", _trick_start(zone, s, naechster, art, p)))
 
     # --- Pässe ---
@@ -250,7 +282,7 @@ def _traeger(zone, s):
         p = max(0.03, 0.12 + 0.55 * s.wert("korbwurf") - (dk - 5) * 0.035)
         if hier_gefahr > 0.3:
             p *= 0.6 + 0.4 * s.wert("korbwurf_druck")
-        wert = p * TREFFER_WERT * 2.0 - (1 - p) * VERLUST_WERT * 1.6 - 6.0
+        wert = p * TREFFER_WERT * 2.0 - (1 - p) * VERLUST_WERT * 1.6 - 4.0
         optionen.append((wert, "korbwurf", lambda: zone.korbwurf(s)))
 
     wahl = waehle(optionen, s)
@@ -299,14 +331,13 @@ def _pass_optionen(zone, s, mitspieler, gegner, risiko):
             p = _pass_erfolg(zone, s, m, ziel, flug, art, gegner)
             if p < 0.05:
                 continue
-            gewinn = (ziel[0] - s.x) * r
-            frei = min([dist(ziel, pos(g)) for g in gegner] or [10])
-            nachher = gewinn + min(frei, 6.0) * 0.8
             if (ziel[0] - linie) * r > 0.3:
-                nachher += TREFFER_WERT * 0.9           # Fang hinter der Linie = Treffer
+                nachher = TREFFER_WERT                    # Fang hinter der Linie = Treffer
+            else:
+                nachher = wert_position(ziel, m.max_tempo(True), r, gegner, flug + 0.3, zone.t)
             wert = p * nachher - (1 - p) * VERLUST_WERT * (1.2 - 0.6 * risiko)
             if art in ("steilpass", "bogenpass"):
-                wert += s.wert("kreativitaet") * 1.0
+                wert += s.wert("kreativitaet") * 0.5
             if m.fordert_ball:
                 wert += 1.0
             optionen.append((wert, f"{art}:{m.nummer}", _pass_ausfuehren(zone, s, m, ziel, art, flug)))
@@ -453,11 +484,10 @@ def _mitspieler(zone, m, traeger):
             frei = max(-2.0, min(3.0, t_g - t_m))
             weg, _ = min([abstand_punkt_strecke(pos(g), pos(traeger), p) for g in gegner] or [(9, 0)])
             gewinn = max(-5.0, min(20.0, (px - traeger.x) * r))
-            wert = frei * 2.0 * (0.5 + m.wert("freilaufen")) + gewinn * 0.25 * (0.5 + m.wert("luecken_erkennen"))
+            wert = (frei * 1.5 * (0.5 + m.wert("freilaufen"))
+                    + wert_position(p, m.max_tempo(True), r, gegner, t_m, t) * 0.35 * (0.5 + m.wert("luecken_erkennen")))
             if weg < 1.5:
                 wert -= 3.0
-            if (px - linie) * r > 0:
-                wert += 4.0 * m.wert("luecken_erkennen")
             for o in andere:
                 if dist(o.ziel, p) < 3.5:
                     wert -= 3.0
@@ -573,6 +603,11 @@ def _druck_machen(zone, d, tr, ra):
         d.ziel = (tr.x + ra * 1.8, tr.y)
         d.tempo_wunsch, d.plan, d.schaut_auf = 0.8, "warten", (tr.x, tr.y)
         return
+    # Wer den Träger festhält, bleibt dran und versucht ihn umzuwerfen
+    if t < getattr(tr, "festgehalten_bis", 0) and getattr(tr, "festhalter", None) is d:
+        d.ziel, d.tempo_wunsch, d.plan, d.schaut_auf = (tr.x, tr.y), 1.0, "angreifen", (tr.x, tr.y)
+        d.plan_bis = t + 0.5
+        return
     # Festlegung: Wer sich zum Zupacken entschieden hat, zieht das kurz durch
     if d.plan in ("angreifen", "herausschlagen") and t < getattr(d, "plan_bis", 0) and abstand < 3.5:
         d.ziel = abfangpunkt(d, tr)
@@ -662,7 +697,10 @@ def _nach_aus(zone):
     k = zone.kugel
     team = zone.ruhend_fuer
     t = zone.t
-    holer = min([s for s in team.spieler if not s.liegt(t)], key=lambda s: dist(pos(s), (k.x, k.y)))
+    stehend = [s for s in team.spieler if not s.liegt(t)]
+    if not stehend:
+        return   # alle liegen gerade, kurz warten
+    holer = min(stehend, key=lambda s: dist(pos(s), (k.x, k.y)))
     holer.ziel, holer.tempo_wunsch = (k.x, k.y), 1.0
     for s in team.spieler:
         if s is not holer:

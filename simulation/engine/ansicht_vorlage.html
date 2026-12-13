@@ -51,9 +51,10 @@ Je höher die Kugel fliegt, desto größer wird sie und desto weiter ist sie von
 <script>
 const DATEN = /*DATEN*/null;
 
-const M = 19;                    // Pixel pro Meter
+const M = 17;                    // Pixel pro Meter
 const RAND = 30;                 // Rand in Pixel
-const XMIN = -6, XMAX = 56, YMAX = DATEN.breite || 20;
+const L = DATEN.laenge || 50, EZ = DATEN.endzone || 6, KA = DATEN.korb_abstand || 4;
+const XMIN = -EZ, XMAX = L + EZ, YMAX = DATEN.breite || 20;
 const fps = DATEN.schritte_pro_sekunde;
 const frames = DATEN.frames;
 const spieler = [];
@@ -85,29 +86,29 @@ function uhr(t) { const m = Math.floor(t / 60), s = Math.floor(t % 60); return `
 
 function feldZeichnen() {
   // Rasenstreifen
-  for (let i = 0; i < 31; i++) {
+  for (let i = 0; i < Math.ceil((XMAX - XMIN) / 2); i++) {
     g.fillStyle = i % 2 ? "#226a33" : "#1f622f";
     g.fillRect(px(XMIN + i * 2), py(0), 2 * M, YMAX * M);
   }
   // Endzonen
   g.fillStyle = "rgba(255,255,255,0.06)";
-  g.fillRect(px(-6), py(0), 6 * M, YMAX * M);
-  g.fillRect(px(50), py(0), 6 * M, YMAX * M);
+  g.fillRect(px(-EZ), py(0), EZ * M, YMAX * M);
+  g.fillRect(px(L), py(0), EZ * M, YMAX * M);
   g.strokeStyle = "rgba(255,255,255,0.85)";
   g.lineWidth = 2;
-  g.strokeRect(px(-6), py(0), 62 * M, YMAX * M);
+  g.strokeRect(px(XMIN), py(0), (XMAX - XMIN) * M, YMAX * M);
   // Ziellinien
   g.lineWidth = 3;
-  [0, 50].forEach(x => { g.beginPath(); g.moveTo(px(x), py(0)); g.lineTo(px(x), py(YMAX)); g.stroke(); });
+  [0, L].forEach(x => { g.beginPath(); g.moveTo(px(x), py(0)); g.lineTo(px(x), py(YMAX)); g.stroke(); });
   // Mittellinie und Startpunkt
   g.lineWidth = 1;
   g.setLineDash([6, 6]);
-  g.beginPath(); g.moveTo(px(25), py(0)); g.lineTo(px(25), py(YMAX)); g.stroke();
+  g.beginPath(); g.moveTo(px(L / 2), py(0)); g.lineTo(px(L / 2), py(YMAX)); g.stroke();
   g.setLineDash([]);
   g.fillStyle = "white";
-  g.beginPath(); g.arc(px(25), py(YMAX / 2), 3, 0, 7); g.fill();
+  g.beginPath(); g.arc(px(L / 2), py(YMAX / 2), 3, 0, 7); g.fill();
   // Körbe
-  [-4, 54].forEach(x => {
+  [-KA, L + KA].forEach(x => {
     g.fillStyle = "#555"; g.beginPath(); g.arc(px(x), py(YMAX / 2), 0.35 * M, 0, 7); g.fill();
     g.strokeStyle = "#ff8a00"; g.lineWidth = 3; g.beginPath(); g.arc(px(x), py(YMAX / 2), 0.25 * M + 2, 0, 7); g.stroke();
   });

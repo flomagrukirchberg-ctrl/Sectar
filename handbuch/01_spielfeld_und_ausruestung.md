@@ -15,19 +15,19 @@ Das Spielfeld besteht aus **drei Zonen**, die parallel nebeneinander liegen. Zwi
 Von oben gesehen:
 
 ```
-          Endzone         Spielfläche (50 m)          Endzone
+          Endzone         Spielfläche (55 m)          Endzone
         +--------+-------------------------------+--------+
-Zone    |  Korb  |               o               |  Korb  |   20 m
+Zone    |  Korb  |               o               |  Korb  |   12 m
 oben    |        |                               |        |
         +--------+-------------------------------+--------+
         |                Wechselkorridor (4 m)            |
         +--------+-------------------------------+--------+
-Zone    |  Korb  |               o               |  Korb  |   20 m
+Zone    |  Korb  |               o               |  Korb  |   12 m
 Mitte   |        |                               |        |
         +--------+-------------------------------+--------+
         |                Wechselkorridor (4 m)            |
         +--------+-------------------------------+--------+
-Zone    |  Korb  |               o               |  Korb  |   20 m
+Zone    |  Korb  |               o               |  Korb  |   12 m
 unten   |        |                               |        |
         +--------+-------------------------------+--------+
           ^ Ziellinie                       Ziellinie ^
@@ -39,11 +39,11 @@ unten   |        |                               |        |
 
 | Teil | Maß |
 |---|---|
-| Spielfläche einer Zone (zwischen den Ziellinien) | 50 m lang, 20 m breit |
-| Endzone hinter jeder Ziellinie | 6 m tief, 20 m breit |
-| Gesamtlänge einer Zone inkl. Endzonen | 62 m |
+| Spielfläche einer Zone (zwischen den Ziellinien) | 55 m lang, 12 m breit |
+| Endzone hinter jeder Ziellinie | 7 m tief, 12 m breit |
+| Gesamtlänge einer Zone inkl. Endzonen | 69 m |
 | Wechselkorridor zwischen zwei Zonen | 4 m breit |
-| Gesamtbreite des Feldes | 68 m (3 × 20 m + 2 × 4 m) |
+| Gesamtbreite des Feldes | 44 m (3 × 12 m + 2 × 4 m) |
 | Sicherheitsabstand rund um das Feld | mind. 5 m |
 
 ## 1.3 Markierungen
@@ -57,7 +57,7 @@ unten   |        |                               |        |
 
 ## 1.4 Der Korb (Ziel)
 
-1. In jeder Endzone steht **ein Korb**, mittig, **4 m hinter der Ziellinie**.
+1. In jeder Endzone steht **ein Korb**, mittig, **5 m hinter der Ziellinie**.
 2. Der Korb ist fest im Boden verankert und ragt aus dem Boden heraus. Die Kugel kann **nicht hineinrollen**; sie muss von oben hineingeworfen werden.
 3. Maße des Korbs:
 
@@ -70,7 +70,7 @@ unten   |        |                               |        |
 4. Bauform: **gerader Zylinder** mit geschlossenem Boden, **70 cm tief**, innen gepolstert. Die Polsterung dämpft den Aufprall, sodass die schwere Kugel nicht wieder herausspringt.
 5. **Treffer:** Die Kugel muss von oben in den Korb fallen. Ein Treffer zählt, sobald die Kugel **vollständig unter dem oberen Rand** ist (Prüfung durch Sensor im Rand). Springt sie danach wider Erwarten heraus, zählt der Treffer trotzdem.
 6. Eine Kugel, die gegen die Außenseite oder den Rand prallt und nicht hineinfällt, ist im Spiel und kein Treffer.
-7. Offener Punkt: Der Abstand des Korbs zur Ziellinie (4 m) wird später eventuell vergrößert.
+7. Geändert am 13.12.2026: Zone 55 × 12 m (vorher 50 × 20 m), Endzone 7 m (vorher 6 m), Korb 5 m hinter der Ziellinie (vorher 4 m).
 8. Die genauen Maße werden in der Simulation so eingestellt, dass etwa **95–98 % aller Treffer über die Ziellinie** und nur **2–5 % in den Korb** gehen.
 
 ## 1.5 Bänke

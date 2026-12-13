@@ -16,17 +16,12 @@ import math
 import random
 
 import denken
-from feld import (BREITE, DT, KORB_HOEHE, KORB_RADIUS, KUGEL_RADIUS, LAENGE, SCHWERKRAFT,
+from feld import (BREITE, DT, ENDZONE, KORB_ABSTAND, KORB_HOEHE, KORB_RADIUS, KUGEL_RADIUS, LAENGE, SCHWERKRAFT,
                   ziellinie, korb)
 from kugel import Kugel
 from spieler import AKTIONEN
 
 RUNDENZEIT = 300.0
-# Regel-Test (noch nicht im Handbuch): Was passiert, wenn der Träger umgeworfen wird?
-#   None      = nichts (aktuelle Regel), er steht auf und spielt weiter
-#   "wechsel" = Ballbesitz wechselt sofort
-#   3, 4, ... = nach so vielen Umwürfen in einem Ballbesitz wechselt der Ballbesitz (wie Rugby League)
-UMWERFEN_REGEL = None
 # Regel-Test (noch nicht im Handbuch): Wie lange darf ein Spieler die Kugel tragen? (Sekunden, None = unbegrenzt)
 TRAGE_LIMIT = None
 JUBEL_ZEIT = 3.0
@@ -375,37 +370,32 @@ class Zone:
                 self.log(f"{self.name(tr)} streckt sich im Fallen über die Linie")
                 self._treffer(tr, "linie")
                 return
-            tr.liegt_bis = self.t + random.uniform(1.2, 2.0)
+            tr.liegt_bis = self.t + random.uniform(0.9, 1.5) * (1.2 - 0.4 * tr.wert("gleichgewicht"))
             tr.manoever = None
             d.zweikampf_pause_bis = self.t + 1.0
-            regel = UMWERFEN_REGEL
-            if regel is not None:
-                if getattr(self, "besitz_team", None) is not tr.team:
-                    self.besitz_team, self.umwuerfe = tr.team, 0
-                self.umwuerfe += 1
-                if regel == "wechsel" or self.umwuerfe >= regel:
-                    k.traeger = None
-                    self.log(f"{self.name(d)} wirft {self.name(tr)} um - {self.umwuerfe}. Umwurf, Ballbesitz wechselt")
-                    self._aus(d.team, max(0.5, min(LAENGE - 0.5, tr.x)), max(0.5, min(BREITE - 0.5, tr.y)))
-                    self.besitz_team, self.umwuerfe = d.team, 0
-                    return
-            fumble = 0.32 * (1 - 0.75 * tr.wert("ballsicherheit"))
-            if random.random() < fumble:
-                self.statistik["fumbles"] += 1
-                k.traeger = None
-                k.neuer_flug()
-                k.wurf = None
-                k.z = 0.6
-                w = random.uniform(0, 2 * math.pi)
-                k.vx, k.vy, k.vz = math.cos(w) * 2.0, math.sin(w) * 2.0, 0.5
-                self.log(f"{self.name(d)} wirft {self.name(tr)} um - FUMBLE, Kugel frei")
-            else:
-                self.log(f"{self.name(d)} wirft {self.name(tr)} um, Kugel gesichert")
+            # Regel 6.4: Wer umgeworfen wird, muss die Kugel sofort loslassen. Sie ist frei.
+            # Ballsicherheit: ein guter Träger legt sie kontrolliert nah bei sich ab.
+            self.statistik["fumbles"] += 1
+            k.traeger = None
+            k.neuer_flug()
+            k.wurf = None
+            k.zuletzt = tr
+            k.z = 0.5
+            w = random.uniform(0, 2 * math.pi)
+            schwung = 0.6 + 2.2 * (1 - tr.wert("ballsicherheit"))
+            k.vx, k.vy, k.vz = math.cos(w) * schwung + tr.vx * 0.3, math.sin(w) * schwung + tr.vy * 0.3, 0.3
+            self.log(f"{self.name(d)} wirft {self.name(tr)} um - Kugel frei")
         elif random.random() < 0.3 + 0.5 * d.wert("festhalten"):
+            # Festgehalten: Der Träger kommt kaum vom Fleck, bis er umgeworfen wird oder sich losreißt
             tr.vx *= 0.2
             tr.vy *= 0.2
-            d.zweikampf_pause_bis = self.t + 0.6
-            tr.aktion, tr.aktion_bis = "zweikampf", self.t + 0.4
+            tr.festgehalten_bis = self.t + 0.5 + 0.5 * d.wert("festhalten")
+            tr.festhalter = d
+            d.zweikampf_pause_bis = self.t + 0.3
+            tr.aktion, tr.aktion_bis = "zweikampf", self.t + 0.5
+            if not getattr(self, "_fest_log", None) == (d, tr):
+                self.log(f"{self.name(d)} hält {self.name(tr)} fest")
+                self._fest_log = (d, tr)
         else:
             d.zweikampf_pause_bis = self.t + 1.0
             d.stolpert_bis = self.t + 0.6
@@ -462,7 +452,7 @@ class Zone:
             self.ende_bei = self.t
             return
 
-        if k.x > LAENGE + 6.0 or k.x < -6.0:
+        if k.x > LAENGE + ENDZONE or k.x < -ENDZONE:
             verteidiger = self.teams[0] if (k.x < 0) == (self.teams[0].richtung == 1) else self.teams[1]
             self._aus(verteidiger, ziellinie(-verteidiger.richtung), max(1.0, min(BREITE - 1.0, k.y)))
             return

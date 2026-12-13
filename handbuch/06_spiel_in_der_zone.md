@@ -25,8 +25,9 @@ Status: bestätigt (13.12.2026)
 
 ## 6.4 Fumble
 
-1. Fällt die Kugel zu Boden (z. B. Träger wird umgeworfen, Pass wird nicht gefangen), ist sie **frei**.
-2. Jeder Spieler beider Teams darf eine freie Kugel aufnehmen.
+1. Fällt die Kugel zu Boden (z. B. Pass wird nicht gefangen), ist sie **frei**.
+2. **Wird der Kugelträger umgeworfen, muss er die Kugel sofort loslassen** (ergänzt am 13.12.2026). Sie ist dann frei.
+3. Jeder Spieler beider Teams darf eine freie Kugel jederzeit aufnehmen – auch der Spieler, der sie gerade loslassen musste.
 
 ## 6.5 Seitenaus
 

@@ -49,7 +49,7 @@ Jeder Kontakt, der gegen 7.3 verstößt, aber ungefährlich ist:
 - **Taktisches Foul:** ein Foul der Stufe 1, das eine **klare Trefferchance** verhindert
 - **Drittes leichtes Foul** desselben Spielers im selben Spiel
 
-**Strafe:** Zeitstrafe für den **Rest der laufenden Runde und die gesamte nächste Runde**. Das Team spielt in dieser Zone in Unterzahl und darf ihn nicht ersetzen. Dazu Ballbesitz wie bei Stufe 1.
+**Strafe:** Zeitstrafe für den **Rest der laufenden Runde und die gesamte nächste Runde**. Das Team spielt so lange mit einem Spieler weniger (in der laufenden Runde in dieser Zone, in der nächsten Runde bei der Aufstellung) und darf ihn nicht ersetzen. Dazu Ballbesitz wie bei Stufe 1.
 
 ### Stufe 3 – Platzverweis
 

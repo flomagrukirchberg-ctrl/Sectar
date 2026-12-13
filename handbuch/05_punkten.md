@@ -1,10 +1,10 @@
 # Kapitel 5 – Punkten
 
-Status: Entwurf (13.12.2026). Punktwerte von Florian festgelegt.
+Status: bestätigt (13.12.2026)
 
 ## 5.1 Zwei Arten zu punkten
 
-1. **Über die Linie:** Die Kugel wird über die gegnerische Ziellinie getragen, gerollt oder gepasst und dort von einem Spieler des angreifenden Teams kontrolliert. (Genaue Definition in Kapitel 6.)
+1. **Über die Linie:** Die Kugel wird über die gegnerische Ziellinie getragen, gerollt oder gepasst und dabei von einem Spieler des angreifenden Teams berührt. (Genaue Definition in Kapitel 6.3.)
 2. **In den Korb:** Die Kugel wird in den gegnerischen Korb geworfen (siehe Kapitel 1.4).
 
 ## 5.2 Punktwerte

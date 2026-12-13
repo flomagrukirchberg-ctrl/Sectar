@@ -52,7 +52,7 @@ unten   |        |                               |        |
 2. **Ziellinie:** an beiden Enden jeder Zone. Sie trennt die Spielfläche von der Endzone.
 3. **Startpunkt:** ein markierter Punkt genau in der Mitte jeder Zone. Hier liegt die Kugel zu Spielbeginn und nach jedem Treffer.
 4. **Mittellinie:** quer durch jede Zone, durch den Startpunkt. Sie teilt die Zone in zwei Hälften.
-5. Die **Mittelzone** ist farblich hervorgehoben (z. B. andere Linienfarbe), weil dort alle Punkte doppelt zählen.
+5. Die **Mittelzone** ist farblich hervorgehoben (z. B. andere Linienfarbe), weil dort alle Punkte 1,5-fach zählen (siehe Kapitel 5).
 6. Die **Wechselkorridore** sind deutlich markiert und gehören zu keiner Zone.
 
 ## 1.4 Der Korb (Ziel)
@@ -92,7 +92,7 @@ unten   |        |                               |        |
 1. **Trikot** in Teamfarben mit Rückennummer, kurze Hose, Stutzen.
 2. **Schuhe mit Stollen** (wegen Rasen).
 3. **Schienbeinschoner:** erlaubt, aber freiwillig.
-4. Weitere Schutzausrüstung (Helm, Polster usw.) wird in **Kapitel 7 (Fouls und Strafen)** festgelegt, zusammen mit den Regeln für Zweikämpfe.
+4. Weitere Schutzausrüstung: siehe **Kapitel 7.7**.
 5. Verboten ist alles, was andere Spieler verletzen kann (z. B. Schmuck, Metallteile).
 
 ## 1.8 Die Kugel

@@ -1,6 +1,6 @@
 # Kapitel 4 – Spielablauf
 
-Status: Entwurf (13.12.2026), unvollständig
+Status: bestätigt (13.12.2026)
 
 ## 4.1 Begriffe
 
@@ -14,7 +14,7 @@ Status: Entwurf (13.12.2026), unvollständig
 2. Beide Aufstellungen werden **gleichzeitig aufgedeckt**.
 3. Pfiff: Alle drei Zonen starten **gleichzeitig**.
 4. Eine Zone ist für diese Runde **beendet**, sobald in ihr ein Treffer erzielt wurde. Jede Zone wird pro Runde höchstens einmal gespielt.
-5. Die Runde endet, wenn **alle drei Zonen beendet** sind **oder nach 5 Minuten**, je nachdem, was zuerst eintritt.
+5. Eine Zone ohne Treffer endet nach **5 Minuten** plus ihrer Nachspielzeit (siehe 4.5). Die Runde endet, wenn **alle drei Zonen beendet** sind.
 6. Spieler in einer bereits beendeten Zone haben Pause, bis die Runde endet.
 
 ## 4.3 Start in einer Zone

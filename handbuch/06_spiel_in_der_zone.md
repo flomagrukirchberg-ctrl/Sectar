@@ -1,6 +1,6 @@
 # Kapitel 6 – Spiel in der Zone
 
-Status: Entwurf (13.12.2026), in Arbeit
+Status: bestätigt (13.12.2026)
 
 ## 6.1 Tragen
 

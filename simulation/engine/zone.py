@@ -47,7 +47,7 @@ def pos(s):
 
 class Zone:
     def __init__(self, team_a, team_b, kugel_x=LAENGE / 2, kugel_y=BREITE / 2,
-                 zonenart="aussen", dauer=RUNDENZEIT, anstoss=None):
+                 zonenart="aussen", dauer=RUNDENZEIT, anstoss=None, kugel_liegt=False):
         self.teams = [team_a, team_b]
         self.alle = team_a.spieler + team_b.spieler
         self.kugel = Kugel(kugel_x, kugel_y)
@@ -64,6 +64,7 @@ class Zone:
         self.ruhend_abstand = 3.0      # so weit müssen Gegner von einer ruhenden Kugel weg bleiben
         # Anstoß (Handbuch 4.3): dieses Team bekommt die Kugel, Gegner mindestens 5 m weg
         self.anstoss = anstoss or team_a
+        self.kugel_liegt = kugel_liegt   # True = Kugel liegt noch aus der Vorrunde (keine Verschiebung)
         self.statistik = {k: 0 for k in ["paesse", "steilpaesse", "angekommen", "abgefangen", "verloren",
                                           "zweikaempfe", "umgeworfen", "fumbles", "herausgeschlagen",
                                           "finten", "finten_geglueckt", "aus", "korbwuerfe"]}
@@ -84,23 +85,25 @@ class Zone:
         return f"{s.team.name} Nr. {s.nummer}"
 
     def _aufstellen(self):
-        """Anstoß: Das Anstoßteam steht rund um die Kugel, das andere mindestens 5 m entfernt."""
+        """Anstoß (Handbuch 4.3): Beide Teams stehen in einer Reihe über die Breite.
+        Nach Treffer/Endzone: beide 5 m vom Startpunkt, Kugel 3 m Richtung Anstoßteam verschoben.
+        Nach "Kugel bleibt liegen": Anstoßteam 2 m hinter der Kugel, Gegner mindestens 5 m entfernt."""
         k = self.kugel
+        ra = self.anstoss.richtung
+        if self.kugel_liegt:
+            mitte = k.x                       # Bezugspunkt ist die liegende Kugel
+            abst_anstoss, abst_gegner = 2.0, 5.0
+        else:
+            mitte = LAENGE / 2
+            k.x = mitte - ra * 3.0            # Kugel 3 m Richtung Anstoßteam
+            abst_anstoss, abst_gegner = 5.0 - 3.0, 5.0 + 3.0   # gemessen von der Kugel
         for team in self.teams:
             n = len(team.spieler)
             r = team.richtung
+            abstand = abst_anstoss if team is self.anstoss else abst_gegner
             for i, s in enumerate(team.spieler):
-                if team is self.anstoss:
-                    # einer hinter der Kugel, die anderen schräg dahinter links und rechts
-                    if i == 0:
-                        x, y = k.x - r * 2.5, k.y
-                    else:
-                        seite = 1 if i % 2 else -1
-                        x, y = k.x - r * (0.5 + 0.5 * (i // 2)), k.y + seite * (2.0 + 1.5 * (i // 2))
-                else:
-                    # auf der eigenen Seite (Richtung eigene Linie), mindestens 5 m entfernt
-                    x = k.x - r * (5.5 + random.uniform(0.0, 2.0))
-                    y = BREITE * (i + 1) / (n + 1) + random.uniform(-0.5, 0.5)
+                x = k.x - r * (abstand + random.uniform(0.0, 0.8))
+                y = BREITE * (i + 1) / (n + 1) + random.uniform(-0.4, 0.4)
                 s.x = max(-ENDZONE + 0.5, min(LAENGE + ENDZONE - 0.5, x))
                 s.y = max(0.5, min(BREITE - 0.5, y))
                 s.blick = 0.0 if r == 1 else math.pi

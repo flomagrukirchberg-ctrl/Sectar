@@ -23,11 +23,12 @@ Status: bestätigt (13.12.2026)
 
 1. Jede Runde hat ein Team den **Anstoß**: Das **Heimteam in den Runden 1, 3, 5, 7 und 9**, das Gastteam in den Runden 2, 4, 6 und 8. Das Heimteam hat damit 5-mal, das Gastteam 4-mal Anstoß.
 2. Der Anstoß gilt in **allen drei Zonen** dieser Runde.
-3. Die Kugel liegt auf dem Startpunkt (bzw. dort, wo sie nach „Kugel bleibt liegen“ liegt). Niemand hält sie in der Hand.
-4. Das Anstoßteam stellt sich **rund um die Kugel** auf, auf seiner Seite. Das andere Team stellt sich **mindestens 5 m von der Kugel entfernt** auf seiner Seite auf.
-5. Beim Pfiff nimmt ein Spieler des Anstoßteams die Kugel auf. Erst wenn er sie berührt hat, darf das andere Team näher als 5 m herankommen und angreifen.
-6. Liegt die Kugel so nah an einer Ziellinie, dass das andere Team keine 5 m Platz hat, stellt es sich in seiner Endzone auf.
-7. Auf neutralem Platz (z. B. Cupfinale) entscheidet ein Münzwurf, wer in Runde 1 Anstoß hat.
+3. Niemand hält die Kugel in der Hand. Beide Teams stellen sich in einer Reihe über die Breite der Zone auf, jedes auf seiner Seite.
+4. **Neue Runde nach einem Treffer oder nach „Kugel in der Endzone am Boden“:** Beide Teams stehen je **5 m vom Startpunkt** entfernt. Die Kugel wird **3 m vom Startpunkt in Richtung des Anstoßteams** hingelegt – also 2 m vor dem Anstoßteam und 8 m vor dem Gegner.
+5. **Neue Runde nach „Kugel bleibt liegen“** (Zone ohne Treffer, Zeit abgelaufen): Die Kugel bleibt, wo sie liegt. Das Anstoßteam stellt sich **2 m** hinter ihr auf (auf seiner Seite), der Gegner **mindestens 5 m** von ihr entfernt auf seiner Seite.
+6. Beim Pfiff nimmt ein Spieler des Anstoßteams die Kugel auf. Erst wenn er sie berührt hat, darf das andere Team näher als 5 m herankommen und angreifen.
+7. Liegt die Kugel so nah an einer Ziellinie, dass das andere Team keine 5 m Platz hat, stellt es sich in seiner Endzone auf.
+8. Auf neutralem Platz (z. B. Cupfinale) entscheidet ein Münzwurf, wer in Runde 1 Anstoß hat.
 
 ## 4.4 Seiten
 

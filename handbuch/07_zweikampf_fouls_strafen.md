@@ -44,7 +44,7 @@ Jeder Kontakt, der gegen 7.3 verstößt, aber ungefährlich ist:
 
 ### Stufe 2 – Verwarnung (Zeitstrafe)
 
-- **Umreißen von hinten**
+- **Umreißen von hinten** (**OFFEN:** soll von hinten wirklich immer Stufe 2 sein?)
 - **Beinstellen**
 - **Taktisches Foul:** ein Foul der Stufe 1, das eine **klare Trefferchance** verhindert
 - **Drittes leichtes Foul** desselben Spielers im selben Spiel
@@ -59,7 +59,12 @@ Jeder Kontakt, der gegen 7.3 verstößt, aber ungefährlich ist:
 - Kontakt **nach dem Pfiff**
 - **Zweite Zeitstrafe** desselben Spielers im selben Spiel
 
-**Strafe:** Der Spieler ist für den **Rest des Spiels** raus und darf nicht ersetzt werden. Dazu Ballbesitz wie bei Stufe 1.
+**Strafe:** **Sperre für 7 Runden im selben Wettbewerb.** Die laufende Runde zählt als erste der 7. Die Sperre läuft über das Spielende hinaus ins nächste Spiel desselben Wettbewerbs. Dazu Ballbesitz wie bei Stufe 1.
+
+- Beispiel: Platzverweis in Runde 7 eines Ligaspiels → gesperrt für den Rest von Runde 7 und die Runden 1–6 des nächsten **Ligaspiels**.
+- Beispiel: Platzverweis in Runde 3 → gesperrt für den Rest von Runde 3, die Runden 4–7 dieses Spiels und die Runden 1–2 des nächsten Spiels im selben Wettbewerb.
+- Wettbewerbe sind getrennt: Eine Sperre aus dem **Cup** gilt nur im Cup, eine Sperre aus der **Liga** nur in der Liga.
+- **OFFEN:** Darf der gesperrte Spieler im laufenden Spiel ersetzt werden? Verfällt eine Sperre am Saisonende?
 
 ## 7.5 Strafpunkt
 

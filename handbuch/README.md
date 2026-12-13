@@ -12,7 +12,8 @@ Status: in Arbeit
 6. Spiel in der Zone (Tragen, Pass, Wurf, Fumble, Kontakt)
 7. Fouls und Strafen
 8. Ermüdung
-9. Rotation
-10. Entscheidungsrunde
-11. Schiedsrichter
-12. Wettbewerbe (Liga, Cup)
+9. Entscheidungsrunde
+10. Schiedsrichter
+11. Wettbewerbe (Liga, Cup)
+
+Abgeschafft: Rotation in der Rundenmitte (13.12.2026)

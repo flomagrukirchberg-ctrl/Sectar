@@ -32,11 +32,7 @@ Status: Entwurf (13.12.2026), unvollständig
 3. Auf neutralem Platz (z. B. Cupfinale) entscheidet ein Münzwurf, wer in den Runden 1–4 welche Seite bekommt.
 4. Beim Seitenwechsel bleibt jede liegende Kugel an ihrer Stelle; sie gehört danach einfach zur anderen Spielrichtung.
 
-## 4.5 Rotation
-
-Die Rotation (ein Spieler wechselt die Zone) findet bei **2:30** statt, also zur Hälfte der Runde. Ein Spieler aus einer bereits beendeten Zone darf in eine noch laufende Zone rotieren. Details in Kapitel 9.
-
-## 4.6 Pausen
+## 4.5 Pausen
 
 1. Zwischen zwei Runden gibt es eine kurze Pause von **15–30 Sekunden**.
 2. Die Gesamtdauer eines Spiels ergibt sich daraus, wie schwer Treffer sind. Wie lang eine Runde im Schnitt dauern soll, wird beim Kalibrieren der Simulation festgelegt (z. B. eher 4 oder eher 5 Minuten), nicht vorab.

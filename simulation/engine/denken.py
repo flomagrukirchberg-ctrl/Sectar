@@ -75,7 +75,7 @@ def waehle(optionen, s):
     """optionen: Liste von (bewertung, name, ausführen). Gewichtet zufällig wählen."""
     if not optionen:
         return None
-    temperatur = 0.5 + 4.0 * (1 - s.wert("entscheidung")) ** 1.5
+    temperatur = 0.3 + 2.5 * (1 - s.wert("entscheidung")) ** 2
     beste = max(o[0] for o in optionen)
     gewichte = [math.exp((o[0] - beste) / temperatur) for o in optionen]
     return random.choices(optionen, weights=gewichte)[0]
@@ -265,11 +265,16 @@ def _traeger(zone, s):
             if art == "tempowechsel" and not (2.5 < d < 7.0):
                 continue
             p = _trick_chance(s, naechster, art)
-            # Gelingt der Trick, ist dieser Gegner für einen Moment aus dem Spiel
+            # Gelingt der Trick, ist dieser Gegner für einen Moment aus dem Spiel.
+            # Ausbruch auf die Seite, auf der der Weg (mit allen anderen Gegnern) besser ist.
             ohne = [g for g in gegner if g is not naechster]
-            danach = wert_position((s.x + r * 3.0, s.y), vmax, r, ohne, 0.6, t)
+            seiten = []
+            for seite in (1.0, -1.0):
+                py = max(0.8, min(BREITE - 0.8, s.y + seite * 2.5))
+                seiten.append((wert_position((s.x + r * 3.0, py), vmax, r, ohne, 0.6, t), seite))
+            danach, ausbruch = max(seiten)
             wert = p * danach - (1 - p) * VERLUST_WERT * 0.6 + kreativ * 1.0 - 1.0
-            optionen.append((wert, f"trick:{art}", _trick_start(zone, s, naechster, art, p)))
+            optionen.append((wert, f"trick:{art}", _trick_start(zone, s, naechster, art, p, ausbruch)))
 
     # --- Pässe ---
     optionen += _pass_optionen(zone, s, mitspieler, gegner_alle, risiko)
@@ -353,9 +358,16 @@ def _pass_erfolg(zone, s, m, ziel, flug, art, gegner):
     erreichen = 1.0 if t_m <= flug + 0.2 else max(0.0, 1.0 - (t_m - flug - 0.2) * 1.2)
     # Kann ein Gegner den Ball unterwegs abfangen?
     abfang = 0.0
+    richtung = math.atan2(ziel[1] - s.y, ziel[0] - s.x)
     for g in gegner:
         if g.liegt(zone.t):
             continue
+        # Steht ein Gegner direkt am Werfer in Passrichtung, blockt er den Ball sofort
+        dg = dist(pos(g), pos(s))
+        if dg < 1.4:
+            w = abs((math.atan2(g.y - s.y, g.x - s.x) - richtung + math.pi) % (2 * math.pi) - math.pi)
+            if w < math.radians(70):
+                abfang = max(abfang, 0.5 + 0.3 * g.wert("abfangen"))
         for anteil in (0.35, 0.6, 0.85, 1.0):
             px = s.x + (ziel[0] - s.x) * anteil
             py = s.y + (ziel[1] - s.y) * anteil
@@ -395,14 +407,13 @@ def _trick_chance(s, g, art):
     return max(0.08, min(0.85, 0.42 + 0.75 * (angriff - abwehr)))
 
 
-def _trick_start(zone, s, g, art, p):
+def _trick_start(zone, s, g, art, p, ausbruch):
     def ausfuehren():
         t = zone.t
         r = s.team.richtung
         fake, gesamt = TRICKS[art]
-        # Finte zur Seite, auf der weniger Platz ist -> echter Weg zur offenen Seite
-        seite = 1.0 if s.y < BREITE / 2 else -1.0       # +1 = Finte nach "oben" (größeres y)
-        seite = -seite
+        # Finte zur einen Seite, echter Ausbruch zur Seite mit dem freieren Weg
+        seite = -ausbruch
         geglueckt = random.random() < p
         s.letzter_trick = t
         s.manoever = {"art": art, "gegner": g, "start": t, "wechsel": t + fake, "ende": t + gesamt,
@@ -433,13 +444,19 @@ def _manoever_schritt(zone, s):
         return
     r = s.team.richtung
     art, seite = m["art"], m["seite"]
+    # Taucht ein anderer Gegner direkt vor ihm auf, bricht er den Trick ab und denkt neu
+    for g in zone.gegner(s.team).spieler:
+        if g is not m["gegner"] and not g.liegt(t) and dist(pos(g), pos(s)) < 2.5 and (g.x - s.x) * r > 0:
+            s.manoever = None
+            s.naechste_entscheidung = t
+            return
     if t < m["wechsel"]:
         # Finte: in die falsche Richtung antäuschen
         if art == "tempowechsel":
             s.ziel, s.tempo_wunsch = (s.x + r * 2, s.y), 0.25
         elif art == "drehung":
             g = m["gegner"]
-            s.ziel, s.tempo_wunsch = (g.x - seite * 0.0 + r * 0.8, g.y - seite * 1.2), 0.6
+            s.ziel, s.tempo_wunsch = (g.x + r * 0.8, g.y - seite * 1.2), 0.6
         else:
             s.ziel = (s.x + r * 1.0, s.y + seite * 2.0)
             s.tempo_wunsch = 0.55 if art == "uebersteiger" else 0.75
@@ -448,9 +465,7 @@ def _manoever_schritt(zone, s):
         if art == "tempowechsel":
             s.ziel = (s.x + r * 8, s.y)
         elif art == "haken":
-            g = m["gegner"]
-            weg = 1.0 if g.y < s.y else -1.0
-            s.ziel = (s.x + r * 3.0, s.y + weg * 4.0)
+            s.ziel = (s.x + r * 3.0, s.y - seite * 4.0)
         else:
             s.ziel = (s.x + r * 6.0, s.y - seite * 2.5)
         s.tempo_wunsch = 1.0
@@ -650,8 +665,10 @@ def _druck_machen(zone, d, tr, ra):
         # a) Verfolgungswinkel: dorthin laufen, wo er ihn seitlich erwischt (von der Seite ist erlaubt)
         px, py = abfangpunkt(d, tr)
         seitlich = vor_ihm > -2.5 and abs(d.y - tr.y) < 4.0
+        # Direkt hinter ihm darf er nicht angreifen (nur Kugel herausschlagen)
+        direkt_hinter = abstand < 1.8 and not zone._von_vorne(d, tr)
         if seitlich:
-            wert = 5.0 + 3.0 * d.wert("zurueckkommen") + 2.0 * d.wert("umwerfen")
+            wert = 5.0 + 3.0 * d.wert("zurueckkommen") + 2.0 * d.wert("umwerfen") - (5.0 if direkt_hinter else 0.0)
             optionen.append((wert, "angreifen", (px, py), 1.0))
         # b) zurückkommen: wieder vor ihn, Richtung eigene Linie
         zx, zy = tr.x + tr.vx * 0.8 + ra * 4.0, tr.y + tr.vy * 0.8

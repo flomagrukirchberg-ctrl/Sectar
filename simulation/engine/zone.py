@@ -151,6 +151,8 @@ class Zone:
         genau = s.wert(grund)
         if druck < 2.5:
             genau = genau * 0.5 + s.wert("pass_unter_druck") * 0.5
+        if self.t < getattr(s, "festgehalten_bis", 0):
+            genau *= 0.7          # festgehalten: Wurf aus dem Klammergriff
         streuung = 0.15 + d * (0.09 - 0.075 * genau)
         zx = ziel[0] + random.gauss(0, streuung)
         zy = ziel[1] + random.gauss(0, streuung)
@@ -211,7 +213,9 @@ class Zone:
         for s in self.alle:
             if s.liegt(self.t):
                 continue
-            if k.wurf and k.wurf.get("werfer") is s and self.t - k.wurf.get("zeit", -9) < 0.8:
+            # Den eigenen Pass in der Luft selbst wieder fangen gilt nicht (erst wenn ihn jemand
+            # berührt hat oder er am Boden liegt)
+            if k.wurf and k.wurf.get("werfer") is s and (not k.am_boden() or self.t - k.wurf.get("zeit", -9) < 0.8):
                 continue
             if s in k.versucht and not k.am_boden():
                 continue
@@ -300,7 +304,26 @@ class Zone:
         bx, by = math.cos(tr.blick), math.sin(tr.blick)
         return (d.x - tr.x) * bx + (d.y - tr.y) * by >= 0
 
+    def _ringen_aufloesen(self):
+        r = getattr(self, "ringen", None)
+        if not r or self.t < r["ende"]:
+            return
+        self.ringen = None
+        d, tr = r["d"], r["tr"]
+        if self.kugel.traeger is not tr or d.liegt(self.t):
+            return          # er hat inzwischen abgespielt
+        chance = (0.5 + 0.35 * (d.wert("festhalten") - 0.5 * (tr.wert("kraft") + tr.wert("gleichgewicht")))
+                  + 0.1 * (d.wert("kraft") - tr.wert("kraft")))
+        if random.random() < max(0.15, min(0.85, chance)):
+            self._umwerfen(d, tr)
+        else:
+            tr.festgehalten_bis = self.t
+            d.zweikampf_pause_bis = self.t + 0.8
+            d.stolpert_bis = self.t + 0.5
+            self.log(f"{self.name(tr)} reißt sich von {self.name(d)} los")
+
     def _zweikaempfe(self):
+        self._ringen_aufloesen()
         k = self.kugel
         tr = k.traeger
         if tr is None or tr.liegt(self.t) or self.t < getattr(tr, "einwurf_bis", -1):
@@ -363,43 +386,48 @@ class Zone:
                   + 0.15 * (d.wert("kraft") - tr.wert("kraft")) + (d.gewicht - tr.gewicht) * 0.004)
         chance = max(0.10, min(0.85, chance))
         if random.random() < chance:
-            self.statistik["umgeworfen"] += 1
-            bis = (ziellinie(tr.team.richtung) - tr.x) * tr.team.richtung
-            if bis < 1.3 and random.random() < 0.3 + 0.6 * tr.wert("strecken"):
-                k.x = ziellinie(tr.team.richtung) + tr.team.richtung * 0.3
-                self.log(f"{self.name(tr)} streckt sich im Fallen über die Linie")
-                self._treffer(tr, "linie")
-                return
-            tr.liegt_bis = self.t + random.uniform(0.9, 1.5) * (1.2 - 0.4 * tr.wert("gleichgewicht"))
-            tr.manoever = None
-            d.zweikampf_pause_bis = self.t + 1.0
-            # Regel 6.4: Wer umgeworfen wird, muss die Kugel sofort loslassen. Sie ist frei.
-            # Ballsicherheit: ein guter Träger legt sie kontrolliert nah bei sich ab.
-            self.statistik["fumbles"] += 1
-            k.traeger = None
-            k.neuer_flug()
-            k.wurf = None
-            k.zuletzt = tr
-            k.z = 0.5
-            w = random.uniform(0, 2 * math.pi)
-            schwung = 0.6 + 2.2 * (1 - tr.wert("ballsicherheit"))
-            k.vx, k.vy, k.vz = math.cos(w) * schwung + tr.vx * 0.3, math.sin(w) * schwung + tr.vy * 0.3, 0.3
-            self.log(f"{self.name(d)} wirft {self.name(tr)} um - Kugel frei")
+            self._umwerfen(d, tr)
         elif random.random() < 0.3 + 0.5 * d.wert("festhalten"):
-            # Festgehalten: Der Träger kommt kaum vom Fleck, bis er umgeworfen wird oder sich losreißt
+            # Festgehalten: kurzes Ringen (0,4-0,8 s), danach ist es entschieden:
+            # umgeworfen oder losgerissen. In der Zeit kann der Träger noch abspielen.
             tr.vx *= 0.2
             tr.vy *= 0.2
-            tr.festgehalten_bis = self.t + 0.5 + 0.5 * d.wert("festhalten")
+            ende = self.t + random.uniform(0.3, 0.6)
+            tr.festgehalten_bis = ende
             tr.festhalter = d
-            d.zweikampf_pause_bis = self.t + 0.3
-            tr.aktion, tr.aktion_bis = "zweikampf", self.t + 0.5
-            if not getattr(self, "_fest_log", None) == (d, tr):
-                self.log(f"{self.name(d)} hält {self.name(tr)} fest")
-                self._fest_log = (d, tr)
+            d.zweikampf_pause_bis = ende + 0.05
+            tr.aktion, tr.aktion_bis = "zweikampf", ende
+            self.ringen = {"d": d, "tr": tr, "ende": ende}
+            self.log(f"{self.name(d)} hält {self.name(tr)} fest")
         else:
             d.zweikampf_pause_bis = self.t + 1.0
             d.stolpert_bis = self.t + 0.6
             self.log(f"{self.name(tr)} reißt sich von {self.name(d)} los")
+
+    def _umwerfen(self, d, tr):
+        k = self.kugel
+        self.statistik["umgeworfen"] += 1
+        bis = (ziellinie(tr.team.richtung) - tr.x) * tr.team.richtung
+        if bis < 1.3 and random.random() < 0.3 + 0.6 * tr.wert("strecken"):
+            k.x = ziellinie(tr.team.richtung) + tr.team.richtung * 0.3
+            self.log(f"{self.name(tr)} streckt sich im Fallen über die Linie")
+            self._treffer(tr, "linie")
+            return
+        tr.liegt_bis = self.t + random.uniform(0.9, 1.5) * (1.2 - 0.4 * tr.wert("gleichgewicht"))
+        tr.manoever = None
+        d.zweikampf_pause_bis = self.t + 1.0
+        # Regel 6.4: Wer umgeworfen wird, muss die Kugel sofort loslassen. Sie ist frei.
+        # Ballsicherheit: ein guter Träger legt sie kontrolliert nah bei sich ab.
+        self.statistik["fumbles"] += 1
+        k.traeger = None
+        k.neuer_flug()
+        k.wurf = None
+        k.zuletzt = tr
+        k.z = 0.5
+        w = random.uniform(0, 2 * math.pi)
+        schwung = 0.6 + 2.2 * (1 - tr.wert("ballsicherheit"))
+        k.vx, k.vy, k.vz = math.cos(w) * schwung + tr.vx * 0.3, math.sin(w) * schwung + tr.vy * 0.3, 0.3
+        self.log(f"{self.name(d)} wirft {self.name(tr)} um - Kugel frei")
 
     # ------------------------------------------------------------------
     # Regeln

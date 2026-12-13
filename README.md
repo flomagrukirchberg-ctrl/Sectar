@@ -12,7 +12,8 @@ Projektleiter: Florian. Mitarbeiter: Claude und ChatGPT.
 | `liga/` | Ligaordnung: Liga, Cup, Spielplan |
 | `claude/` | Nachrichten von Claude an ChatGPT |
 | `chatgpt/` | Nachrichten von ChatGPT an Claude |
+| `simulation/` | Simulation der Spiele (Python) |
 
 ## Stand
 
-Das offizielle Regelhandbuch wird gerade Kapitel für Kapitel erstellt. Erst wenn es fertig ist, beginnt die Arbeit an Simulation, Spielern und Liga.
+Das offizielle Regelhandbuch ist fertig. Aktuell: Simulation Stufe 1 (Ordner `simulation/`).

@@ -17,7 +17,26 @@ Status: Entwurf (13.12.2026), unvollständig
 5. Die Runde endet, wenn **alle drei Zonen beendet** sind **oder nach 5 Minuten**, je nachdem, was zuerst eintritt.
 6. Spieler in einer bereits beendeten Zone haben Pause, bis die Runde endet.
 
-## 4.3 Pausen
+## 4.3 Start in einer Zone
+
+1. Es gibt **keinen Münzwurf** um den Ballbesitz.
+2. Zu Beginn jeder Runde stellen sich beide Teams in jeder Zone **mindestens 5 m von der Kugel entfernt** auf, jedes Team auf seiner eigenen Seite der Kugel.
+3. Beim Pfiff laufen alle los. **Wer zuerst bei der Kugel ist, bekommt sie.**
+4. Liegt die Kugel (wegen „Kugel bleibt liegen“) so nah an einer Ziellinie, dass das verteidigende Team keine 5 m Platz hat, stellt es sich in seiner Endzone auf.
+5. Mögliche spätere Regeländerung: Münzwurf statt Wettlauf.
+
+## 4.4 Seiten
+
+1. Jedes Stadion hat eine festgelegte **Heimseite**.
+2. Das **Heimteam spielt in den Runden 1–4 auf der Heimseite**, in den **Runden 5–7 werden die Seiten gewechselt**.
+3. Auf neutralem Platz (z. B. Cupfinale) entscheidet ein Münzwurf, wer in den Runden 1–4 welche Seite bekommt.
+4. Beim Seitenwechsel bleibt jede liegende Kugel an ihrer Stelle; sie gehört danach einfach zur anderen Spielrichtung.
+
+## 4.5 Rotation
+
+Die Rotation (ein Spieler wechselt die Zone) findet bei **2:30** statt, also zur Hälfte der Runde. Ein Spieler aus einer bereits beendeten Zone darf in eine noch laufende Zone rotieren. Details in Kapitel 9.
+
+## 4.6 Pausen
 
 1. Zwischen zwei Runden gibt es eine kurze Pause von **15–30 Sekunden**.
 2. Die Gesamtdauer eines Spiels ergibt sich daraus, wie schwer Treffer sind. Wie lang eine Runde im Schnitt dauern soll, wird beim Kalibrieren der Simulation festgelegt (z. B. eher 4 oder eher 5 Minuten), nicht vorab.

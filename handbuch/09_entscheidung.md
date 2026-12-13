@@ -1,6 +1,6 @@
 # Kapitel 9 – Entscheidung bei Gleichstand
 
-Status: Entwurf (13.12.2026)
+Status: bestätigt (13.12.2026)
 
 ## 9.1 Wann gilt dieses Kapitel?
 
@@ -19,9 +19,9 @@ Status: Entwurf (13.12.2026)
 
 ## 9.3 Korbwerfen
 
-1. Jedes Team bestimmt **5 Werfer**.
+1. Jedes Team bestimmt **3 Werfer** aus den Spielern, die **am Ende des Sudden Death auf dem Feld** waren.
 2. Jeder Werfer wirft **von der gegnerischen Ziellinie** in den **gegnerischen Korb** (Abstand 4 m). Es gibt keine Verteidiger.
 3. Die Teams werfen **abwechselnd**.
-4. Wer nach 5 Würfen mehr Treffer hat, gewinnt. Steht der Sieger vorher rechnerisch fest, endet das Korbwerfen sofort.
-5. Steht es nach 5 Würfen gleich, wirft jedes Team abwechselnd **je einen weiteren Werfer**, bis ein Team trifft und das andere nicht.
-6. Werfen dürfen nur Spieler, die **am Ende auf dem Spielfeld** waren. **OFFEN:** Im Sudden Death stehen nur 3 Spieler pro Team auf dem Feld, es braucht aber 5 Werfer (siehe Chat).
+4. Wer nach 3 Würfen mehr Treffer hat, gewinnt. Steht der Sieger vorher rechnerisch fest, endet das Korbwerfen sofort.
+5. Steht es nach 3 Würfen gleich, wirft jedes Team abwechselnd **je einen weiteren Werfer**, bis ein Team trifft und das andere nicht.
+6. In der Verlängerung des Korbwerfens wirft wieder einer der 3 Spieler; jeder darf erst ein zweites Mal werfen, wenn alle 3 einmal geworfen haben.

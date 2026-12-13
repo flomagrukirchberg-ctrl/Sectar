@@ -29,6 +29,12 @@ Ein Kontakt ist erlaubt, wenn **alle** Punkte erfüllt sind:
 
 Ziel des erlaubten Kontakts darf sein, den Gegenspieler umzuwerfen, abzudrängen oder festzuhalten.
 
+### Kugel herausschlagen (ergänzt am 13.12.2026)
+
+1. Jeder Spieler darf dem Kugelträger die Kugel **aus jeder Richtung, auch von hinten**, mit der offenen Hand aus den Händen schlagen.
+2. Getroffen werden darf dabei **nur die Kugel**. Wird stattdessen der Körper getroffen, gilt das als Kontakt nach 7.3 bzw. als Foul nach 7.4 (von hinten z. B. als leichtes Foul).
+3. Die herausgeschlagene Kugel ist frei (wie ein Fumble, Kapitel 6.4).
+
 ## 7.4 Foul-Stufen
 
 ### Stufe 1 – Leichtes Foul

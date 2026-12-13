@@ -20,3 +20,25 @@ Status: Entwurf (13.12.2026), in Arbeit
    - Ein Spieler des angreifenden Teams **berührt die Kugel** in diesem Moment.
 2. Der Spieler selbst muss **nicht** hinter der Linie sein. Er darf z. B. vor der Linie stehen und die Kugel über die Linie halten.
 3. Rollt oder fliegt die Kugel über die Linie, ohne dass ein Angreifer sie in diesem Moment berührt, ist das **kein Treffer**. Die Kugel bleibt im Spiel.
+
+## 6.4 Fumble
+
+1. Fällt die Kugel zu Boden (z. B. Träger wird umgeworfen, Pass wird nicht gefangen), ist sie **frei**.
+2. Jeder Spieler beider Teams darf eine freie Kugel aufnehmen.
+
+## 6.5 Seitenaus
+
+1. Geht die Kugel über eine Seitenlinie (auch in den Wechselkorridor), ist sie im Aus.
+2. Das Team, das die Kugel **nicht zuletzt berührt** hat, bekommt sie.
+3. Es wirft die Kugel an der Stelle ein, an der sie ins Aus ging. Die Gegner müssen dabei mindestens **3 m Abstand** halten.
+
+## 6.6 Hinter der Endzone
+
+1. Verlässt die Kugel die Zone über die hintere Grenze einer Endzone, ohne dass ein Treffer erzielt wurde, bekommt sie das **verteidigende Team** (das Team, dem diese Endzone gehört).
+2. Es setzt das Spiel an seiner eigenen Ziellinie fort. Die Gegner müssen mindestens **3 m Abstand** halten.
+
+## 6.7 Korbwurf
+
+1. Auf den Korb darf **nur von der Spielfläche aus** geworfen werden (vor der Ziellinie).
+2. Ein Wurf aus der Endzone zählt nicht. (In der Praxis kommt das kaum vor: Berührt ein Angreifer die Kugel hinter der Linie, ist das bereits ein Treffer über die Linie und die Zone ist für diese Runde beendet.)
+3. Fliegt ein Korbwurf über die Linie und verfehlt den Korb, ist das kein Linien-Treffer (kein Angreifer berührt die Kugel hinter der Linie). Die Kugel bleibt im Spiel.

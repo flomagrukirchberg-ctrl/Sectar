@@ -51,3 +51,13 @@ python start.py --viele 200     # 200 Zonen, nur Statistik
 Regel-Test in `zone.py`: `TRAGE_LIMIT` (Standard None = unbegrenzt).
 
 Messung (gestellt, gleich starke Allrounder): 1v1 Angriff trifft 77 %; 3v3 Angriff 46 %, Abwehr erobert und trifft 44 %, kein Treffer 10 %. Zonen dauern aber nur ca. 10 s.
+
+## So gehen wir mit Fehlern um (vereinbart 14.12.2026)
+
+1. **Melden:** Florian schickt Screenshot + Sekunde (oder beschreibt die Szene).
+2. **Nachprüfen:** Claude spielt dieselbe Zone (gleiche Startzahl) nach und schaut sich die Bewertungen der Spieler genau an.
+3. **Ursache benennen** (nicht nur das Symptom), beheben.
+4. **Prüfung ergänzen:** Jeder gefundene Fehlertyp bekommt eine Zeile in `pruefen.py`. So kommt er nicht unbemerkt zurück.
+5. **Vorher/Nachher:** Jede Änderung wird mit `python pruefen.py 300` geprüft. Keine Prüfung darf schlechter werden.
+6. **Fehler-Clips:** `python pruefen.py 300 --clips` speichert zu jeder Prüfung ein Beispiel-Video in `fehler_clips/`.
+7. Clips für Florian werden **zufällig** gewählt, nicht ausgesucht.

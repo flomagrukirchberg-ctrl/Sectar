@@ -130,7 +130,10 @@ def wert_position(p, vmax, r, gegner, t_start=0.0, jetzt=0.0):
     chance = max(0.0, min(1.0, 0.5 + vorsprung * 0.9))      # 0 s Vorsprung = 50:50
     bis = max(0.0, (ziellinie(r) - p[0]) * r)
     frei = min([math.hypot(g.x - p[0], g.y - p[1]) for g in gegner] or [9.0])
-    return chance * TREFFER_WERT + (1 - chance) * (-bis * 0.4 + min(frei, 5.0) * 0.6)
+    # Ein Treffer jetzt ist mehr wert als einer später: jede Sekunde bis zur Linie kostet etwas.
+    # Ohne das sind "sicher" und "noch sicherer" gleich viel wert, und der Spieler trödelt.
+    zeit_bis_linie = t_start + bis / vmax
+    return chance * (TREFFER_WERT - 1.5 * zeit_bis_linie) + (1 - chance) * (-bis * 0.4 + min(frei, 5.0) * 0.6)
 
 
 def zeit_bis(s, p):

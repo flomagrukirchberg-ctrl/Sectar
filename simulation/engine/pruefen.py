@@ -3,6 +3,7 @@ Prüfprogramm: spielt viele Zonen und zählt automatisch unsinniges Verhalten.
 
     python pruefen.py          (300 Zonen, 3 gegen 3)
     python pruefen.py 500
+    python pruefen.py 300 --clips   (speichert zu jeder Prüfung ein Beispiel-Video in fehler_clips/)
 
 So müssen Fehler nicht einzeln in Clips gesucht werden. Jede Prüfung zählt,
 wie oft etwas passiert, das ein echter Spieler (fast) nie machen würde.
@@ -16,24 +17,28 @@ import denken
 from start import testteams
 from zone import Zone
 
-anzahl = int(sys.argv[1]) if len(sys.argv) > 1 else 300
+zahlen = [a for a in sys.argv[1:] if a.isdigit()]
+anzahl = int(zahlen[0]) if zahlen else 300
 zaehler = {
     "Pass nach hinten, obwohl Weg nach vorne frei": 0,
     "Träger mit freiem Weg läuft nicht nach vorne": 0,
     "Träger läuft selbst ins Aus": 0,
     "Ineinanderstehen länger als 1 s": 0,
     "Pass direkt in einen Gegner (abgefangen < 2 m)": 0,
+    "Sichere Chance vergeben (freier Weg, trotzdem kein Treffer)": 0,
 }
 entscheidungen = 0
+beispiele = {}          # Prüfung -> Startzahl einer Zone, in der es passiert ist (für Fehler-Clips)
 weg_schauen = [0, 0]   # [schaut weg, alle Momente] - stehende Spieler nahe einer freien Kugel
 zonen_dauer = 0.0
 
 for i in range(anzahl):
     random.seed(10000 + i)
+    vorher = dict(zaehler)
     ta, tb = testteams(3, 3)
     z = Zone(ta, tb)
     original = denken.waehle
-    zustand = {"still": 0, "frei_seit": None}
+    zustand = {"still": 0, "frei_seit": None, "chance": None}
 
     def waehle(optionen, s, z=z):
         global entscheidungen
@@ -77,6 +82,9 @@ for i in range(anzahl):
             if zustand["still"] == 21:
                 zaehler["Ineinanderstehen länger als 1 s"] += 1
             frei = denken.durchbruch((tr.x, tr.y), tr.max_tempo(True), r, gegner, 0.0, z.t) > 0.8
+            # Sichere Chance merken: freier Weg mit klarem Vorsprung, höchstens 20 m vor der Linie
+            if frei and zustand["chance"] is None and abs(tr.x - (55.0 if r == 1 else 0.0)) < 20:
+                zustand["chance"] = (tr.team, z.t)
             if frei and tr.vx * r < 1.0 and tr.manoever is None:
                 zustand["frei_seit"] = zustand["frei_seit"] or z.t
                 if z.t - zustand["frei_seit"] > 1.0:
@@ -91,6 +99,10 @@ for i in range(anzahl):
     z.spielen()
     denken.waehle = original
     zonen_dauer += z.ende_bei
+    if zustand["chance"] is not None:
+        team, _ = zustand["chance"]
+        if z.punkte[team.name] == 0:
+            zaehler["Sichere Chance vergeben (freier Weg, trotzdem kein Treffer)"] += 1
     for t, text in z.protokoll:
         if "läuft mit der Kugel ins Aus" in text:
             zaehler["Träger läuft selbst ins Aus"] += 1
@@ -99,7 +111,26 @@ for i in range(anzahl):
         if a.split(" ")[0] in ("Pass", "STEILPASS", "Bogenpass", "Rollpass") and b.startswith("ABGEFANGEN") and t2 - t1 < 0.2:
             zaehler["Pass direkt in einen Gegner (abgefangen < 2 m)"] += 1
 
+    for name in zaehler:
+        if zaehler[name] > vorher[name] and name not in beispiele:
+            beispiele[name] = 10000 + i
+
 print(f"{anzahl} Zonen (3 gegen 3), Ø Dauer {zonen_dauer / anzahl:.1f} s, {entscheidungen} Entscheidungen von Kugelträgern\n")
 for name, n in zaehler.items():
     print(f"  {n:5d}  ({n / anzahl:5.2f} pro Zone)  {name}")
 print(f"  {weg_schauen[0] / max(weg_schauen[1], 1) * 100:5.1f} %  der Momente: Spieler steht nahe einer freien Kugel und schaut länger als 0,5 s von ihr weg")
+
+# Fehler-Clips: zu jeder Prüfung ein Beispiel als Ansicht speichern (Ordner fehler_clips/)
+if "--clips" in sys.argv:
+    import os
+    from start import ansicht_speichern
+    os.makedirs("fehler_clips", exist_ok=True)
+    print("\nFehler-Clips:")
+    for name, seed in beispiele.items():
+        random.seed(seed)
+        ta, tb = testteams(3, 3)
+        z = Zone(ta, tb)
+        z.spielen()
+        datei = os.path.join("fehler_clips", f"{seed}.html")
+        ansicht_speichern(z, datei)
+        print(f"  {datei}  <- {name}")

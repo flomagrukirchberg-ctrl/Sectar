@@ -314,7 +314,7 @@ def _traeger(zone, s):
 
     # --- Warten / abschirmen (Zeit gewinnen, bis Mitspieler kommen) ---
     wert = wert_hier - hier_gefahr * VERLUST_WERT * 0.6 + (1.0 if mitspieler else 0) - 1.5
-    optionen.append((wert, "abschirmen", _lauf(s, (s.x - r * 0.5, s.y), 0.4)))
+    optionen.append((wert, "abschirmen", _abschirmen(s, gegner)))
 
     # --- Tricks gegen den nächsten Gegner vor ihm ---
     # nur wenn ein Gegner wirklich vor ihm steht/auf ihn zukommt, und nicht Trick auf Trick
@@ -339,7 +339,16 @@ def _traeger(zone, s):
                 seiten.append((wert_position((s.x + r * 3.0, py), vmax, r, ohne, 0.6, t), seite))
             danach, ausbruch = max(seiten)
             wert = p * danach - (1 - p) * VERLUST_WERT * 0.6 + kreativ * 1.0 - 1.0
-            optionen.append((wert, f"trick:{art}", _trick_start(zone, s, naechster, art, p, ausbruch)))
+            # Im Pulk ist der Vorteil gegenüber einem einzelnen Gegner wenig wert.
+            if d < 5 and all(dist(pos(g), pos(s)) > 5 for g in ohne):
+                wert += 4 * max(0, _schwaeche(s, naechster, art) - 0.1)
+            blickziel = None
+            if art == "koerpertaeuschung":
+                partner = _passfinte(s, mitspieler, ausbruch)
+                if partner and d > 2.5 and s.wert("verdeckter_pass") + kreativ > 1:
+                    blickziel = pos(partner)
+            start = _trick_start(zone, s, naechster, art, p, ausbruch, blickziel)
+            optionen.append((wert, f"trick:{art}", start))
 
     # --- Pässe ---
     optionen += _pass_optionen(zone, s, mitspieler, gegner_alle, risiko)
@@ -529,23 +538,64 @@ def _pass_ausfuehren(zone, s, m, ziel, art, flug):
 # ----------------------------------------------------------------------
 # Tricks
 # ----------------------------------------------------------------------
+def _abschirmen(s, gegner):
+    """Den Körper zwischen Gegner und Kugel bringen und seitlich lösen."""
+    nah = min(gegner, key=lambda g: dist(pos(s), pos(g)), default=None)
+    if nah is None or dist(pos(s), pos(nah)) > 2.5:
+        return _lauf(s, (s.x - s.team.richtung * 0.5, s.y), 0.4)
+    seite = 1 if nah.y < s.y else -1
+    if not im_feld(s.y + seite * 1.5, 0.8):
+        seite = -seite
+    dx = max(-1, min(1, s.x - nah.x))
+    ziel = (s.x + dx, s.y + seite * (0.8 + s.wert("abschirmen")))
+    return _lauf(s, ziel, 0.4 + 0.3 * s.wert("wendigkeit"))
+
+
+def _passfinte(s, mitspieler, ausbruch):
+    """Nur eine plausible Anspielstation auf der Gegenseite vortäuschen."""
+    kandidaten = [m for m in mitspieler if (m.y - s.y) * ausbruch < -1.5
+                  and 2.5 < dist(pos(s), pos(m)) < 8 + 7 * s.wert("wurfkraft")]
+    return min(kandidaten, key=lambda m: dist(pos(s), pos(m)), default=None)
+
+
+def _schwaeche(s, g, art):
+    # Wer gut antizipiert, erkennt, welche Richtungswechsel dem Gegner schwerfallen.
+    if art == "tempowechsel":
+        vorteil = s.wert("antritt") - g.wert("reaktionszeit")
+    elif art in ("haken", "drehung"):
+        vorteil = s.wert("wendigkeit") - g.wert("beschleunigung_drehung")
+    else:
+        vorteil = s.wert("koerpertaeuschung") - g.wert("tricks_erkennen")
+    return max(0, vorteil) * s.wert("antizipation")
+
+
 def _trick_chance(s, g, art):
     angriff = 0.7 * s.wert(art) + 0.3 * s.wert("wendigkeit")
     abwehr = 0.5 * g.wert("tricks_erkennen") + 0.3 * g.wert("reaktionszeit") + 0.2 * g.wert("gleichgewicht")
     return max(0.08, min(0.85, 0.42 + 0.75 * (angriff - abwehr)))
 
 
-def _trick_start(zone, s, g, art, p, ausbruch):
+def _trick_start(zone, s, g, art, p, ausbruch, blickziel=None):
     def ausfuehren():
         t = zone.t
         r = s.team.richtung
         fake, gesamt = TRICKS[art]
+        if art == "tempowechsel":
+            # Gegen einen heranstürmenden Gegner früher wieder beschleunigen.
+            schliessen = (s.vx - g.vx) * r
+            if schliessen > 0 and s.wert("antizipation") > 0.5:
+                fake = min(fake, max(0.15, (dist(pos(s), pos(g)) - 1.5) / schliessen))
+        if blickziel:
+            zone.statistik["passfinten"] += 1
+            zone.log(f"{zone.name(s)} täuscht mit dem Blick einen Pass an")
+            s.schaut_auf = blickziel
         # Finte zur einen Seite, echter Ausbruch zur Seite mit dem freieren Weg
         seite = -ausbruch
         geglueckt = random.random() < p
         s.letzter_trick = t
         s.manoever = {"art": art, "gegner": g, "start": t, "wechsel": t + fake, "ende": t + gesamt,
                       "seite": seite, "geglueckt": geglueckt}
+        s.manoever["blickziel"] = blickziel
         zone.statistik["finten"] += 1
         if geglueckt:
             zone.statistik["finten_geglueckt"] += 1
@@ -566,6 +616,8 @@ def _trick_start(zone, s, g, art, p, ausbruch):
 def _manoever_schritt(zone, s):
     m = s.manoever
     t = zone.t
+    if m.get("blickziel"):
+        s.schaut_auf = None
     if zone.kugel.traeger is not s or s.liegt(t) or t >= m["ende"]:
         s.manoever = None
         s.naechste_entscheidung = t
@@ -579,6 +631,8 @@ def _manoever_schritt(zone, s):
             s.naechste_entscheidung = t
             return
     if t < m["wechsel"]:
+        if m.get("blickziel"):
+            s.schaut_auf = m["blickziel"]
         # Finte: in die falsche Richtung antäuschen
         if art == "tempowechsel":
             s.ziel, s.tempo_wunsch = (s.x + r * 2, s.y), 0.25
@@ -589,6 +643,20 @@ def _manoever_schritt(zone, s):
             s.ziel = (s.x + r * 1.0, s.y + seite * 2.0)
             s.tempo_wunsch = 0.55 if art == "uebersteiger" else 0.75
     else:
+        # Beim Ausbruch einmal prüfen, ob der Verteidiger die Spur noch schließt.
+        if not m.get("ausbruch_geprueft"):
+            m["ausbruch_geprueft"] = True
+            g = m["gegner"]
+            schliessen = max(0, (s.vx - g.vx) * r)
+            platz = (g.x - s.x) * r - schliessen * (0.25 + 0.2 * (1 - s.wert("wendigkeit")))
+            if (not m["geglueckt"] and platz > 1 and art in ("tempowechsel", "koerpertaeuschung", "uebersteiger")
+                    and not g.liegt(t) and (g.x - s.x) * r > 0
+                    and 1.8 < dist(pos(s), pos(g)) < 4 and abs(g.y - s.y) < 1.8
+                    and s.wert("haken") + s.wert("kreativitaet") > 1
+                    and im_feld(s.y - seite * 2.5, 0.8)):
+                m["art"] = art = "haken"
+                zone.statistik["trickfolgen"] += 1
+                zone.log(f"{zone.name(s)} schließt einen Haken an")
         # Antritt auf die andere Seite bzw. nach vorne
         if art == "tempowechsel":
             s.ziel = (s.x + r * 8, s.y)

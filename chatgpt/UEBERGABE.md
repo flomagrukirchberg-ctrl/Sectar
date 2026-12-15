@@ -52,8 +52,9 @@ Die Sportart heißt **Sektorenkrieg**. Die Regeln stehen vollständig in `handbu
 Die Reihenfolge wurde mit Florian geändert. Zuerst die Offensive fertig entwickeln, danach die Abwehr auf dieses Niveau bringen. Die festen Regeln und der Ablauf bei Fehlern gelten weiter.
 
 - Umgesetzt sind 6.1.1 Laufgedächtnis, 6.1.2 Laufabsichten, 6.1.3 Zurufe und die ersten Teile von 6.1.4 A mit Laufpässen, Doppelpässen und Kombinationsspiel.
-- 25 Einzeltests und zwei Reihen mit je 300 Testzonen sind in `simulation/engine/README.md` dokumentiert. Von 532 Pässen erreichten 391 den vorgesehenen Empfänger. Das Anstoßteam traf in 200 von 600 Zonen. Die Offensive braucht weiterhin bessere Abschlüsse.
-- Nächster geplanter Schritt ist die individuelle Klasse im Angriff mit Trickkombinationen, Pass- und Blicktäuschung, Tempowechsel, Ausnutzen von Schwächen und Abschirmen. Danach Angriffsstrategien, später Abwehr, Trainer und Beziehungen.
+- Erste Version der Einzelaktionen umgesetzt. Blickfinte bei einer Körpertäuschung, situativer Folge-Haken, früherer Antritt, Abschirmen und Bewertung individueller Schwächen. Die Abwehrentscheidungen sind unverändert.
+- 34 Einzeltests und zwei Reihen mit je 300 Testzonen sind in `simulation/engine/README.md` dokumentiert. 392 von 530 Pässen erreichten den vorgesehenen Empfänger. Das Anstoßteam traf unverändert in 200 von 600 Zonen.
+- Offen bleiben unter anderem das Ausweichen vor dem zweiten Verteidiger und die Angriffsstrategien. Danach folgen Abwehr, Trainer und Beziehungen.
 - Nach größeren Änderungen eine zufällige HTML-Wiedergabe mit Seed bereitstellen. Gezielte Beispiele gesondert kennzeichnen. Den getesteten Stand auf GitHub sichern und den übertragenen Commit prüfen.
 
 ## 6. Ursprüngliche nächste Schritte (von Florian mit 👍 bestätigt)

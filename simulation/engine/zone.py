@@ -73,7 +73,7 @@ class Zone:
         self.kugel_liegt = kugel_liegt   # True = Kugel liegt noch aus der Vorrunde (keine Verschiebung)
         self.statistik = {k: 0 for k in ["paesse", "steilpaesse", "angekommen", "abgefangen", "verloren",
                                           "zweikaempfe", "umgeworfen", "fumbles", "herausgeschlagen",
-                                          "finten", "finten_geglueckt", "aus", "korbwuerfe",
+                                          "finten", "finten_geglueckt", "passfinten", "trickfolgen", "aus", "korbwuerfe",
                                           "laufweg_gelesen", "lauf_fortgesetzt", "zurufe", "abgestimmt",
                                           "doppelpaesse", "gezielt", "scheinlauf", "kreuzen", "ueberzahl"]}
         self._aufstellen()
@@ -412,6 +412,7 @@ class Zone:
             k.z = 0.9
             w = math.atan2(tr.y - d.y, tr.x - d.x) + random.uniform(-1, 1)
             k.vx, k.vy, k.vz = math.cos(w) * 3.0, math.sin(w) * 3.0, 0.5
+            tr.schaut_auf = None
             tr.manoever = None
             self.log(f"{self.name(d)} schlägt {self.name(tr)} die Kugel aus der Hand")
         else:
@@ -460,6 +461,7 @@ class Zone:
             self._treffer(tr, "linie")
             return
         tr.liegt_bis = self.t + random.uniform(0.9, 1.5) * (1.2 - 0.4 * tr.wert("gleichgewicht"))
+        tr.schaut_auf = None
         tr.manoever = None
         d.zweikampf_pause_bis = self.t + 1.0
         # Regel 6.4: Wer umgeworfen wird, muss die Kugel sofort loslassen. Sie ist frei.

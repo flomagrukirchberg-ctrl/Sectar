@@ -140,3 +140,32 @@ python3 -B pruefen.py 300 --start=20000
 - `zurufe` zählt gestartete Rufe unabhängig davon, wer sie hört.
 - `abgestimmt` zählt konfliktfreie neue Ziele bei mindestens einer kollidierenden Alternative.
 - Scheinläufe, Kreuzungen und Überzahlangebote zählen begonnene Laufpläne. Ob sie gelingen, muss getrennt geprüft werden.
+
+### Einzelaktionen im Angriff
+
+Bei einem isolierten Gegner unter fünf Metern beeinflusst die Antizipation
+des Trägers, wie er Vorteile bei Antritt, Wendigkeit und Täuschung gewichtet.
+Die Einschätzung nutzt derzeit die Spielerwerte direkt. Ein über mehrere
+Begegnungen gelerntes Gegnerprofil gibt es dafür noch nicht.
+
+Bei einer Körpertäuschung kann der Träger zur anderen Seite auf einen
+erreichbaren Passpartner schauen. Das Protokoll markiert die Blickfinte.
+Die Reaktion auf die Körpertäuschung wird wie bisher einmal ausgewürfelt.
+Der Blick hat keine eigene Erfolgsprobe. Gegen einen heranlaufenden
+Verteidiger können vorausschauende Spieler früher beschleunigen.
+
+Nach einer durchschauten Körpertäuschung, einem Übersteiger oder einem
+Tempowechsel kann einmal ein Haken folgen. Der Träger prüft Nähe,
+Annäherungsgeschwindigkeit und seitlichen Platz. Der Haken ändert den
+Laufweg ohne zusätzliche Täuschungsprobe. Beim Abschirmen löst sich der
+Träger seitlich vom nächsten Gegner und berücksichtigt die Seitenlinie.
+
+Die Tabelle oben dokumentiert den Stand vor diesen Einzelaktionen.
+Aktuelle Vergleichswerte aus den beiden Testreihen:
+
+| Seeds | Pässe | Ziel erreicht | Anstoßteam trifft | Doppelpässe | Blickfinten | Folge-Haken |
+|---|---:|---:|---:|---:|---:|---:|
+| 10000–10299 | 268 | 208 | 103 | 5 | 44 | 5 |
+| 20000–20299 | 262 | 184 | 97 | 2 | 42 | 6 |
+
+Die letzten beiden Spalten zählen begonnene Aktionen unabhängig vom Ausgang.

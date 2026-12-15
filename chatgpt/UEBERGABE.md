@@ -54,7 +54,9 @@ Die Reihenfolge wurde mit Florian geändert. Zuerst die Offensive fertig entwick
 - Umgesetzt sind 6.1.1 Laufgedächtnis, 6.1.2 Laufabsichten, 6.1.3 Zurufe und die ersten Teile von 6.1.4 A mit Laufpässen, Doppelpässen und Kombinationsspiel.
 - Erste Version der Einzelaktionen umgesetzt. Blickfinte bei einer Körpertäuschung, situativer Folge-Haken, früherer Antritt, Abschirmen und Bewertung individueller Schwächen. Die Abwehrentscheidungen sind unverändert.
 - Die Offensive berücksichtigt weitere sichtbare Verteidiger vor und während einer Finte. Der Träger kann beim Ausbruch die Seite wechseln oder neu entscheiden. Die Stichproben zeigen weniger Kontaktverluste kurz nach Finten bei zugleich weniger begonnenen Finten. Die Treffer des Anstoßteams entwickelten sich je nach Seed-Block unterschiedlich.
-- 38 Einzeltests und die Messwerte sind in `simulation/engine/README.md` dokumentiert. Die nächsten größeren Schritte sind die Angriffsstrategien. Danach folgen Abwehr, Trainer und Beziehungen.
+- 13 kombinierbare Angriffsstile sind in `simulation/engine/angriff.py` hinterlegt. In `start.py` lassen sie sich pro Team mehrmals mit `--angriff-a` oder `--angriff-b` wählen. Vorgaben verändern die Lauf- und Passentscheidungen abhängig von Fähigkeiten und Situation.
+- Das Konterfenster läuft 2,5 Sekunden und startet beim Besitzwechsel im laufenden Spiel. Taktikwahl durch Trainer ist ein späterer Schritt.
+- 43 Einzeltests und die Messwerte sind in `simulation/engine/README.md` dokumentiert.
 - Nach größeren Änderungen eine zufällige HTML-Wiedergabe mit Seed bereitstellen. Gezielte Beispiele gesondert kennzeichnen. Den getesteten Stand auf GitHub sichern und den übertragenen Commit prüfen.
 
 ## 6. Ursprüngliche nächste Schritte (von Florian mit 👍 bestätigt)

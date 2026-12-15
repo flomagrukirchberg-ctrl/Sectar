@@ -21,6 +21,8 @@ import math
 from dataclasses import dataclass
 import random
 
+import angriff as taktik
+
 from feld import BREITE, LAENGE, KORB_ABSTAND, ziellinie, korb
 
 TREFFER_WERT = 30.0     # so viel ist ein Treffer in der Bewertung "wert" (in Metern Raumgewinn)
@@ -261,6 +263,9 @@ def _traeger(zone, s):
     optionen = []
     risiko = 0.3 + 0.7 * s.wert("risikobereitschaft")
     kreativ = s.wert("kreativitaet")
+    stil = s.team.angriff
+    einfluss = taktik.befolgen(s) if stil != taktik.NEUTRAL else 0
+    tempo = taktik.tempo(stil, t < zone.konter_bis) if einfluss else 0
 
     if s.liegt(t):
         # Am Boden: nur passen oder warten
@@ -308,6 +313,10 @@ def _traeger(zone, s):
         if spur_zu:
             druck = _deckung_am_ausbruch(s, p, gegner, t, 0.45)
             wert -= 0.6 * druck * VERLUST_WERT
+        if einfluss:
+            wert += einfluss * (5 * tempo * math.cos(w)
+                                + 4 * stil.breite * (2 * taktik.seitlichkeit(p[1]) - 1)
+                                + 4 * stil.einzel * (1 - gefahr))
         # Seitenlinie = Ballverlust
         if not im_feld(p[1], 0.6):
             wert -= 10.0
@@ -358,6 +367,7 @@ def _traeger(zone, s):
             # Im Pulk ist der Vorteil gegenüber einem einzelnen Gegner wenig wert.
             if d < 5 and all(dist(pos(g), pos(s)) > 5 for g in ohne):
                 wert += 4 * max(0, _schwaeche(s, naechster, art) - 0.1)
+            wert += 6 * einfluss * stil.einzel * p
             blickziel = None
             if art == "koerpertaeuschung":
                 partner = _passfinte(s, mitspieler, ausbruch)
@@ -378,6 +388,9 @@ def _traeger(zone, s):
         if hier_gefahr > 0.3:
             p *= 0.6 + 0.4 * s.wert("korbwurf_druck")
         wert = p * TREFFER_WERT * 2.0 - (1 - p) * VERLUST_WERT * 1.6 - 4.0
+        # Beim Korbfokus bekommen vor allem gute Schützen mit Platz die Chance.
+        raum = max(0, 1 - hier_gefahr)
+        wert += 30 * einfluss * stil.korb * s.wert("korbwurf") * raum
         optionen.append((wert, "korbwurf", lambda: zone.korbwurf(s)))
 
     wahl = waehle(optionen, s)
@@ -412,6 +425,7 @@ def _pass_optionen(zone, s, mitspieler, gegner, risiko):
     r = s.team.richtung
     linie = ziellinie(r)
     optionen = []
+    stil = s.team.angriff
     vorsprung_pass = durchbruch(pos(s), s.max_tempo(True), r, gegner, 0, zone.t)
     max_weite = 8.0 + 7.0 * s.wert("wurfkraft")
     for m in mitspieler:
@@ -423,6 +437,11 @@ def _pass_optionen(zone, s, mitspieler, gegner, risiko):
         plan = zone.laufplaene.get(m) if m.fordert_ball else None
         punkt, tf = _laufpass(s, m, plan)
         kandidaten.append(("pass", punkt, tf))
+        if (stil.kurz > 0 or stil.wechsel > 0 or stil.breite > 0) and dist(pos(m), punkt) > 1:
+            # Beim Abstoppen an der Seitenlinie oder kurzen Anbieten eine zweite
+            # Flugbahn prüfen. Erreichbarkeit und Deckung werden unten bewertet.
+            zeit_direkt = max(0.35, d / 11)
+            kandidaten.append(("pass", pos(m), zeit_direkt))
 
         if d < 7:
             kandidaten.append(("rollpass", (m.x + m.vx * d / 6, m.y + m.vy * d / 6), d / 6.0 + 0.2))
@@ -448,7 +467,8 @@ def _pass_optionen(zone, s, mitspieler, gegner, risiko):
             if not im_feld(ziel[1], 2 * streuung + m.reichweite()):
                 continue
             p *= math.erf(m.reichweite() / (math.sqrt(2) * streuung))
-            if vorsprung_pass > 0.5 and (m.x - s.x) * r < 1:
+            if vorsprung_pass > 0.5 and (m.x - s.x) * r < 1 and not (
+                    stil.rueckhalt > 0.5 and p > 0.65):
                 continue
             # Bleibt nach der Reaktion des Empfängers Zeit zum Weiterspielen?
             kombi = (art == "pass" and dz < 8 and vorsprung_pass < 0.3
@@ -473,14 +493,21 @@ def _pass_optionen(zone, s, mitspieler, gegner, risiko):
                 wert -= 3
             if art == "steilpass":
                 wert -= max(0, flug - 1) * 6
+                if stil.tiefe > 0:
+                    wert += 3 * stil.tiefe * m.wert("laufweg_timing") * p
             if art in ("steilpass", "bogenpass"):
                 wert += s.wert("kreativitaet") * 0.5
             if m.fordert_ball:
                 wert += 1.0
             if kombi:
                 wert += p * (2 + 4 * s.wert("pass_timing"))
-            if zone.rueckpass_an is m and zone.t < zone.rueckpass_bis and (m.x - s.x) * r > 0:
+            rueckgabe = zone.rueckpass_an is m and zone.t < zone.rueckpass_bis
+            if rueckgabe and (m.x - s.x) * r > 0:
                 wert += 4 * p * s.wert("direktpass")
+            if stil != taktik.NEUTRAL:
+                wert += taktik.pass_bonus(stil, s, ziel, art, p, rueckgabe, zone.t < zone.konter_bis)
+                if stil.korb > 0 and 1 < (linie - ziel[0]) * r < 8:
+                    wert += 8 * stil.korb * m.wert("korbwurf") * p
             optionen.append((wert, f"{art}:{m.nummer}", _pass_ausfuehren(zone, s, m, ziel, art, flug)))
     return optionen
 
@@ -857,8 +884,10 @@ def _mitspieler(zone, m, traeger):
     gegner = [g for g in zone.gegner(m.team).spieler if not g.liegt(t)]
 
     optionen = []
+    stil = m.team.angriff
+    quer = (2.1, 4.0, 6.0, 8.0, BREITE - 2.1) if stil.breite > 0 else (1.5, 4.0, 6.0, 8.0, 10.5)
     for vor in (-4.0, 3.0, 7.0, 12.0, 18.0):
-        for y in (1.5, 4.0, 6.0, 8.0, 10.5):
+        for y in quer:
             px = traeger.x + r * vor
             px = min(px, linie + 3.5) if r == 1 else max(px, linie - 3.5)
             p = (px, y)
@@ -866,7 +895,6 @@ def _mitspieler(zone, m, traeger):
             t_g = min([dist(pos(g), p) / g.max_tempo() for g in gegner] or [9])
             frei = max(-2.0, min(3.0, t_g - t_m))
             weg, _ = min([abstand_punkt_strecke(pos(g), pos(traeger), p) for g in gegner] or [(9, 0)])
-            gewinn = max(-5.0, min(20.0, (px - traeger.x) * r))
             wert = (frei * 1.5 * (0.5 + m.wert("freilaufen"))
                     + wert_position(p, m.max_tempo(True), r, gegner, t_m, t) * 0.35 * (0.5 + m.wert("luecken_erkennen")))
             if weg < 1.5:
@@ -875,16 +903,21 @@ def _mitspieler(zone, m, traeger):
             if dist(pos(traeger), p) < 3.0:
                 wert -= 4.0
             name = "anbieten_hinten" if vor < 0 else ("tiefe" if vor >= 12 else "freilaufen")
+            if stil != taktik.NEUTRAL:
+                wert += taktik.lauf_bonus(stil, m, traeger, p, t < zone.konter_bis)
             optionen.append((wert, name, p))
     if m is zone.rueckpass_an and t < zone.rueckpass_bis:
-        optionen.append((5 + 6 * m.wert("laufweg_timing"), "doppelpass", zone.rueckpass_ziel))
+        optionen.append((5 + 6 * m.wert("laufweg_timing") + 6 * stil.doppelpass, "doppelpass", zone.rueckpass_ziel))
     # Hinterlaufen: hinter dem Träger vorbei auf die andere Seite
     if dist(pos(m), pos(traeger)) < 9:
         andere_seite = BREITE - traeger.y
         p = (traeger.x + r * 5.0, max(1.5, min(BREITE - 1.5, andere_seite)))
         wert = 2.0 + 5.0 * m.wert("hinterlaufen") - (2.0 if (m.x - traeger.x) * r > 2 else 0)
         optionen.append((wert, "hinterlaufen", p))
-    optionen.extend(_kombination(m, traeger, gegner, t))
+    for wert, art, ziel in _kombination(m, traeger, gegner, t):
+        if art == "ueberzahl":
+            wert += 7 * stil.ueberzahl * taktik.befolgen(m)
+        optionen.append((wert, art, ziel))
     plan = _abstimmen(zone, m, traeger, gegner, optionen)
     kombinationen = ("scheinlauf", "kreuzen", "ueberzahl")
     if plan.art in kombinationen and plan is not zone.laufplaene.get(m):

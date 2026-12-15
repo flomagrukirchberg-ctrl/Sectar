@@ -16,6 +16,7 @@ import math
 import random
 
 import denken
+from angriff import NEUTRAL, seitlichkeit
 from feld import (BREITE, DT, ENDZONE, KORB_ABSTAND, KORB_HOEHE, KORB_RADIUS, KUGEL_RADIUS, LAENGE, SCHWERKRAFT,
                   ziellinie, korb)
 from kugel import Kugel
@@ -28,11 +29,12 @@ JUBEL_ZEIT = 3.0
 
 
 class Team:
-    def __init__(self, name, farbe, richtung, spieler):
+    def __init__(self, name, farbe, richtung, spieler, angriff=NEUTRAL):
         self.name = name
         self.farbe = farbe
         self.richtung = richtung
         self.spieler = spieler
+        self.angriff = angriff
         for s in spieler:
             s.team = self
 
@@ -59,6 +61,8 @@ class Zone:
         self.laufmuster = {}
         self.laufplaene = {}
         self.plan_traeger = None
+        self.letztes_besitzteam = None
+        self.konter_bis = 0.0
         self.rueckpass_an = None
         self.rueckpass_bis = 0
         self.rueckpass_ziel = None
@@ -75,6 +79,8 @@ class Zone:
                                           "zweikaempfe", "umgeworfen", "fumbles", "herausgeschlagen",
                                           "finten", "finten_geglueckt", "passfinten", "trickfolgen",
                                           "finte_ausweichen", "finte_abbruch", "aus", "korbwuerfe",
+                                          "kurzpaesse", "fluegelpaesse", "seitenwechsel", "bogenpaesse",
+                                          "ballgewinne", "konterpaesse", "kontertreffer",
                                           "laufweg_gelesen", "lauf_fortgesetzt", "zurufe", "abgestimmt",
                                           "doppelpaesse", "gezielt", "scheinlauf", "kreuzen", "ueberzahl"]}
         self._aufstellen()
@@ -204,6 +210,13 @@ class Zone:
         s.aktion, s.aktion_bis = "wirft", self.t + 0.4
         s.manoever = None
         self.statistik["paesse"] += 1
+        self.statistik["kurzpaesse"] += int(d < 6)
+        self.statistik["bogenpaesse"] += int(art == "bogenpass")
+        self.statistik["fluegelpaesse"] += int(seitlichkeit(ziel[1]) > 0.65)
+        mitte = BREITE / 2
+        wechsel = (s.y - mitte) * (ziel[1] - mitte) < 0 and abs(ziel[1] - s.y) >= BREITE / 2
+        self.statistik["seitenwechsel"] += int(wechsel)
+        self.statistik["konterpaesse"] += int(self.t < self.konter_bis)
         if art == "steilpass":
             self.statistik["steilpaesse"] += 1
         namen = {"pass": "Pass", "steilpass": "STEILPASS", "bogenpass": "Bogenpass", "rollpass": "Rollpass"}
@@ -311,6 +324,12 @@ class Zone:
         wurf = k.wurf
         vorher = k.zuletzt
         self.rueckpass_an = None
+        if self.ruhend_fuer is not None:
+            self.konter_bis = 0.0
+        elif self.letztes_besitzteam is not None and self.letztes_besitzteam is not s.team:
+            self.konter_bis = self.t + 2.5
+            self.statistik["ballgewinne"] += 1
+        self.letztes_besitzteam = s.team
         k.traeger = s
         k.zuletzt = s
         k.wurf = None
@@ -558,6 +577,7 @@ class Zone:
         self.log(f"{text}: {self.name(s)} +{punkte}")
         self.ende_bei = self.t
         self.torschuetze = s
+        self.statistik["kontertreffer"] += int(self.t < self.konter_bis)
 
     # ------------------------------------------------------------------
     # Aufzeichnung

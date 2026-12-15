@@ -192,3 +192,58 @@ mit der Finte anvisierten zurück. Das sind absolute Zahlen. Es wurden weniger F
 gewählt (503 → 478). In weiteren 300 Seeds sanken solche Kontaktverluste
 von 132 auf 127, darunter die Verluste durch weitere Verteidiger von 36
 auf 32. Das Anstoßteam traf dort 102 statt 106 Mal.
+
+### Angriffsstile auswählen und kombinieren
+
+```sh
+python3 -B start.py --seed 10042 --angriff-a tiki-taka --angriff-a fluegel --angriff-b konter --angriff-b laufpaesse
+```
+
+Team Blau und Team Rot können jeweils mehrere Vorgaben erhalten. Die
+Vorgaben wirken auf die Bewertung von Passzielen, Läufen mit und ohne
+Kugel, Tricks und Korbwürfen. Disziplin und Taktikverständnis bestimmen,
+wie stark sie bei einem Spieler ins Gewicht fallen. Der Spieler bewertet
+weiterhin Deckung, Passrisiko, freie Wege und seine eigene Technik.
+
+| Vorgabe | Was sie begünstigt |
+|---|---|
+| `tiki-taka` | Kurze Anspielstationen, direkte Pässe und Rückgaben |
+| `blitz` | Raumgewinn und schnelle Läufe nach vorne |
+| `konter` | Vorwärtsoptionen in den ersten 2,5 Sekunden nach Ballgewinn |
+| `fluegel` | Breite Laufwege und Anspiele nach außen |
+| `zentrum` | Zentrale Laufwege und kurze Anspiele |
+| `laufpaesse` | Tiefenläufe und Pässe in den Raum davor |
+| `ballkontrolle` | Erreichbare kurze Pässe und eine Anspielstation im Rückraum |
+| `seitenwechsel` | Anspiele auf die gegenüberliegende Seite |
+| `doppelpass` | Funktionierende Rückgaben und den anschließenden Lauf |
+| `ueberzahl` | Laufoptionen für ein Zwei-gegen-eins |
+| `einzelaktionen` | Dribblings, Finten und Platz für den Träger |
+| `bogenpaesse` | Hohe Anspiele über die erste Deckung |
+| `korbfokus` | Positionen für gute Schützen und Würfe bei ausreichend Platz |
+
+Ohne Vorgabe wird neutral gespielt. Ein Ballgewinn startet das
+Konterfenster nur bei einem Besitzwechsel im laufenden Spiel. Ein Pass
+innerhalb des eigenen Teams verlängert das Fenster nicht. Bei einer
+Spielfortsetzung beginnt der Angriff wieder ohne Konterfenster.
+
+Die Trainerlogik kann die Einstellungen später über `Team.angriff` setzen.
+`start.py --viele 100` zeigt unter anderem kurze Pässe, Flügelpässe,
+Seitenwechsel, Ballgewinne sowie Pässe und Treffer im Konterfenster.
+
+Mit `--viele 100 --startseed 10000` lassen sich verschiedene Vorgaben
+mit den gleichen Startbedingungen vergleichen. In der Stichprobe mit
+identischer Vorgabe für beide Teams zeigte sich unter anderem:
+
+| Variante | Messwert in 100 Zonen | Neutral | Mit Vorgabe |
+|---|---|---:|---:|
+| Tiki-Taka | Kurze Pässe unter 6 m | 83 | 119 |
+| Flügelspiel | Zuspiele in den äußeren Korridor | 0 | 5 |
+| Laufpässe | Steilpässe | 1 | 11 |
+| Blitzangriff | Mittlere Zonendauer in Sekunden | 7,3 | 6,6 |
+| Doppelpass | Vollendete Doppelpässe | 1 | 5 |
+| Korbfokus | Korbwürfe | 0 | 4 |
+| Bogenpässe | Hohe Zuspiele | 0 | 10 |
+
+Beim Konter und langen Seitenwechsel sind die Ereignisse
+in dieser Stichprobe selten. Die Werte zeigen Verhaltensunterschiede.
+Sie sind keine Rangliste der Spielstärken.

@@ -15,6 +15,7 @@ import json
 import os
 import random
 
+from angriff import NEUTRAL, STILE, mischen
 from feld import BREITE, DT, ENDZONE, KORB_ABSTAND, LAENGE
 from spieler import AKTIONEN, zufallsspieler
 from zone import Team, Zone
@@ -26,10 +27,10 @@ TYPEN_A = ["Spielmacher", "Sprinter", "Abwehrchef", "Techniker", "Allrounder"]
 TYPEN_B = ["Techniker", "Kraftpaket", "Allrounder", "Sprinter", "Abwehrchef"]
 
 
-def testteams(anzahl_a, anzahl_b, niveau_a=60, niveau_b=60):
+def testteams(anzahl_a, anzahl_b, niveau_a=60, niveau_b=60, *, angriff_a=NEUTRAL, angriff_b=NEUTRAL):
     a = [zufallsspieler(f"Test A{i+1}", n, niveau_a, TYPEN_A[i]) for i, n in enumerate([4, 7, 10, 11, 14][:anzahl_a])]
     b = [zufallsspieler(f"Test B{i+1}", n, niveau_b, TYPEN_B[i]) for i, n in enumerate([3, 5, 8, 9, 12][:anzahl_b])]
-    return Team("Blau", "#2f6fd6", 1, a), Team("Rot", "#d63a2f", -1, b)
+    return Team("Blau", "#2f6fd6", 1, a, angriff_a), Team("Rot", "#d63a2f", -1, b, angriff_b)
 
 
 def ansicht_speichern(zone, datei):
@@ -61,16 +62,31 @@ if __name__ == "__main__":
     p.add_argument("--mitte", action="store_true")
     p.add_argument("--seed", type=int)
     p.add_argument("--viele", type=int, default=0)
+    p.add_argument("--startseed", type=int,
+                   help="Bei --viele bekommt jede Zone einen eigenen, fortlaufenden Seed.")
+    p.add_argument("--angriff-a", action="append", choices=STILE, default=[],
+                   help="Angriffsstil für Blau. Mehrfach angeben, um Stile zu kombinieren.")
+    p.add_argument("--angriff-b", action="append", choices=STILE, default=[],
+                   help="Angriffsstil für Rot. Mehrfach angeben, um Stile zu kombinieren.")
     args = p.parse_args()
+    if args.startseed is not None and (args.viele <= 0 or args.seed is not None):
+        p.error("--startseed braucht --viele und darf nicht gemeinsam mit --seed verwendet werden.")
     if args.seed is not None:
         random.seed(args.seed)
+
+    stile = {"angriff_a": mischen(*args.angriff_a), "angriff_b": mischen(*args.angriff_b)}
+    if args.angriff_a or args.angriff_b:
+        print(f"Blau: {', '.join(args.angriff_a) or 'neutral'}")
+        print(f"Rot:  {', '.join(args.angriff_b) or 'neutral'}")
 
     if args.viele:
         summe = {}
         ergebnisse = {}
         dauer = 0
-        for _ in range(args.viele):
-            ta, tb = testteams(args.a, args.b)
+        for i in range(args.viele):
+            if args.startseed is not None:
+                random.seed(args.startseed + i)
+            ta, tb = testteams(args.a, args.b, **stile)
             z = Zone(ta, tb, zonenart="mitte" if args.mitte else "aussen")
             erg = z.spielen()
             ergebnisse[erg] = ergebnisse.get(erg, 0) + 1
@@ -86,7 +102,7 @@ if __name__ == "__main__":
         for k, v in summe.items():
             print(f"  Ø {k:12s} {v / n:5.1f} pro Zone")
     else:
-        ta, tb = testteams(args.a, args.b)
+        ta, tb = testteams(args.a, args.b, **stile)
         z = Zone(ta, tb, zonenart="mitte" if args.mitte else "aussen")
         z.spielen()
         for t, text in z.protokoll:

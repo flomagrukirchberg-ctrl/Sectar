@@ -61,3 +61,82 @@ Messung (gestellt, gleich starke Allrounder): 1v1 Angriff trifft 77 %; 3v3 Angri
 5. **Vorher/Nachher:** Jede Änderung wird mit `python pruefen.py 300` geprüft. Keine Prüfung darf schlechter werden.
 6. **Fehler-Clips:** `python pruefen.py 300 --clips` speichert zu jeder Prüfung ein Beispiel-Video in `fehler_clips/`.
 7. Clips für Florian werden **zufällig** gewählt, nicht ausgesucht.
+
+## 6.1 – Spielerverhalten und Offensive (15.12.2026)
+
+### 6.1.1 – Laufwege erkennen
+
+Jeder Verteidiger merkt sich pro Gegner für die laufende Zone, zu welcher
+Feldseite dieser mit der Kugel ausweicht. Er beobachtet bei seinen eigenen
+Entscheidungen im Sichtfeld oder im Nahbereich. Ein seitlicher Lauf ab
+2,5 m/s zählt einmal, bis der Träger unter 1 m/s Seitentempo abbremst,
+die Richtung wechselt oder die Beobachtung länger als 0,6 s abreißt.
+
+Lernfähigkeit bestimmt, wie stark eine Beobachtung die Einschätzung
+ändert. Konzentration verlangsamt das Vergessen. Beim Stellen kann der
+Verteidiger je nach Antizipation bis zu einen Meter zur vermuteten Seite
+rücken. Taktikverständnis erhöht das Gewicht dieser Option. Der Gegner
+kann in die andere Richtung ziehen. Die Schwellen sind erste Annahmen.
+
+### 6.1.2 und 6.1.3 – Laufabsichten und Zurufe
+
+Mitspieler ohne Kugel planen für 0,45 bis 1 Sekunde (Laufweg-Timing).
+Bei einer erneuten Entscheidung begünstigt Disziplin das bisherige Ziel.
+Ein erkennbarer Gegner auf dem Laufweg oder eine kollidierende Ansage
+hebt diesen Vorteil auf. Bei einem Trägerwechsel oder freier Kugel
+verfallen die Absprachen.
+
+Kommunikation bestimmt die Reichweite eines Zurufs (5–18 m), die
+Reaktionszeit des Zuhörers die Verzögerung. Mitspieler berücksichtigen
+den angekündigten Laufweg für die nächste halbe Sekunde, gewichtet nach
+Teamgeist. Ohne Zuruf schätzen sie die Bewegung sichtbarer Mitspieler
+aus der Geschwindigkeit. Die 2D-Ansicht zeigt keine Zurufe an.
+
+Der Träger bevorzugt auf den letzten 20 Metern bei Vorsprung den
+Durchbruch. Aus dem Stand kann er auch früher beschleunigen. Träger
+und Spieler auf dem Weg zur freien Kugel berücksichtigen den Bremsweg.
+
+### 6.1.4 A – Laufpässe und Kombinationen
+
+Beim Anstoß läuft der Abholer durch den Aufnahmepunkt. Für direkte Pässe
+schätzt der Werfer die Flugzeit anhand seiner Wurfkraft. Er berücksichtigt
+Tempo, einen gehörten Laufplan, erreichbare Richtungswechsel, Streuung
+und die Bewegung der Gegner. Der Empfänger bremst vor dem Fangpunkt,
+wenn er sonst über das Ziel hinauslaufen würde.
+
+Bei einem erreichbaren Flugpass bietet sich der Werfer für die Rückgabe
+an. Weitere Mitspieler weichen zur Seite aus. Kommt der Pass beim
+vorgesehenen Spieler an, kann dieser innerhalb von 1,5 Sekunden zum Werfer
+zurückspielen. Der Wert Direktpass begünstigt die schnelle Rückgabe nach
+vorne. Pass-Timing beeinflusst, wie der Träger kurze Gelegenheiten nutzt.
+
+Je nach Situation können Mitspieler nach außen laufen, um einen Verteidiger
+mitzuziehen, hinter einem anderen Läufer kreuzen oder sich seitlich für
+ein Zwei-gegen-eins anbieten. Bei einem sichtbaren Scheinlauf kann sich
+der zweite Läufer kurz anbieten. Wird der Träger festgehalten, vergleicht
+jeder Läufer seinen Abstand mit dem sichtbarer Mitspieler. Der nächste
+kann sich seitlich hinter dem Träger lösen. Bei eingeschränkter Sicht
+können zwei Spieler zum selben Schluss kommen.
+
+### Tests und Vergleichswerte
+
+Im Ordner `simulation/engine` ausführen.
+
+```sh
+python3 -B -m unittest -v
+python3 -B pruefen.py 300
+python3 -B pruefen.py 300 --start=20000
+```
+
+| Seeds | Pässe | Ziel erreicht | Anstoßteam trifft | Doppelpässe |
+|---|---:|---:|---:|---:|
+| 10000–10299 | 268 | 206 | 106 | 4 |
+| 20000–20299 | 264 | 185 | 94 | 2 |
+
+- `gezielt` zählt Fänge des vorgesehenen Empfängers. `angekommen` enthält auch andere Fänge durch das eigene Team.
+- `doppelpaesse` zählt abgeschlossene Folgen A → B → A.
+- `laufweg_gelesen` zählt angepasste Optionen, auch wenn der Verteidiger anders entscheidet.
+- `lauf_fortgesetzt` zählt Entscheidungen für das bisherige Ziel.
+- `zurufe` zählt gestartete Rufe unabhängig davon, wer sie hört.
+- `abgestimmt` zählt konfliktfreie neue Ziele bei mindestens einer kollidierenden Alternative.
+- Scheinläufe, Kreuzungen und Überzahlangebote zählen begonnene Laufpläne. Ob sie gelingen, muss getrennt geprüft werden.

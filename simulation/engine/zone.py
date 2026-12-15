@@ -56,6 +56,12 @@ class Zone:
         self.t = 0.0
         self.protokoll = []
         self.frames = []
+        self.laufmuster = {}
+        self.laufplaene = {}
+        self.plan_traeger = None
+        self.rueckpass_an = None
+        self.rueckpass_bis = 0
+        self.rueckpass_ziel = None
         self.ergebnis = None
         self.punkte = {team_a.name: 0, team_b.name: 0}
         self.ende_bei = None
@@ -67,7 +73,9 @@ class Zone:
         self.kugel_liegt = kugel_liegt   # True = Kugel liegt noch aus der Vorrunde (keine Verschiebung)
         self.statistik = {k: 0 for k in ["paesse", "steilpaesse", "angekommen", "abgefangen", "verloren",
                                           "zweikaempfe", "umgeworfen", "fumbles", "herausgeschlagen",
-                                          "finten", "finten_geglueckt", "aus", "korbwuerfe"]}
+                                          "finten", "finten_geglueckt", "aus", "korbwuerfe",
+                                          "laufweg_gelesen", "lauf_fortgesetzt", "zurufe", "abgestimmt",
+                                          "doppelpaesse", "gezielt", "scheinlauf", "kreuzen", "ueberzahl"]}
         self._aufstellen()
 
     # ------------------------------------------------------------------
@@ -180,7 +188,8 @@ class Zone:
         d2 = math.hypot(zx - s.x, zy - s.y) or 0.1
         k.traeger = None
         k.neuer_flug()
-        k.wurf = {"werfer": s, "art": art, "empfaenger": m, "zeit": self.t, "ziel": (zx, zy)}
+        rueckpass = m is self.rueckpass_an and self.t < self.rueckpass_bis
+        k.wurf = {"rueckpass": rueckpass, "werfer": s, "art": art, "empfaenger": m, "zeit": self.t, "ziel": (zx, zy)}
         k.x, k.y = s.x, s.y
         if art == "rollpass":
             v = math.sqrt(2 * 4.0 * d2) + 0.6
@@ -300,6 +309,7 @@ class Zone:
         k = self.kugel
         wurf = k.wurf
         vorher = k.zuletzt
+        self.rueckpass_an = None
         k.traeger = s
         k.zuletzt = s
         k.wurf = None
@@ -319,6 +329,13 @@ class Zone:
         if wurf and wurf.get("art") in ("pass", "steilpass", "bogenpass", "rollpass"):
             if wurf["werfer"].team is s.team:
                 self.statistik["angekommen"] += 1
+                self.statistik["gezielt"] += int(s is wurf.get("empfaenger"))
+                if s is wurf.get("empfaenger") and "anschluss" in wurf:
+                    if wurf["rueckpass"]:
+                        self.statistik["doppelpaesse"] += 1
+                    self.rueckpass_an = wurf["werfer"]
+                    self.rueckpass_bis = self.t + 1.5
+                    self.rueckpass_ziel = wurf["anschluss"]
                 self.log(f"gefangen von {self.name(s)}")
             else:
                 self.statistik["abgefangen"] += 1

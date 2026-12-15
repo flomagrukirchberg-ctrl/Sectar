@@ -47,7 +47,16 @@ Die Sportart heißt **Sektorenkrieg**. Die Regeln stehen vollständig in `handbu
 5. Vor und nach jeder Änderung 300 Zonen durchlaufen lassen. Keine Prüfung darf schlechter werden.
 6. Clips zufällig auswählen, nicht die schönsten heraussuchen.
 
-## 6. Nächste Schritte (von Florian mit 👍 bestätigt)
+## Aktueller Stand vom 15.12.2026
+
+Die Reihenfolge wurde mit Florian geändert. Zuerst die Offensive fertig entwickeln, danach die Abwehr auf dieses Niveau bringen. Die festen Regeln und der Ablauf bei Fehlern gelten weiter.
+
+- Umgesetzt sind 6.1.1 Laufgedächtnis, 6.1.2 Laufabsichten, 6.1.3 Zurufe und die ersten Teile von 6.1.4 A mit Laufpässen, Doppelpässen und Kombinationsspiel.
+- 25 Einzeltests und zwei Reihen mit je 300 Testzonen sind in `simulation/engine/README.md` dokumentiert. Von 532 Pässen erreichten 391 den vorgesehenen Empfänger. Das Anstoßteam traf in 200 von 600 Zonen. Die Offensive braucht weiterhin bessere Abschlüsse.
+- Nächster geplanter Schritt ist die individuelle Klasse im Angriff mit Trickkombinationen, Pass- und Blicktäuschung, Tempowechsel, Ausnutzen von Schwächen und Abschirmen. Danach Angriffsstrategien, später Abwehr, Trainer und Beziehungen.
+- Nach größeren Änderungen eine zufällige HTML-Wiedergabe mit Seed bereitstellen. Gezielte Beispiele gesondert kennzeichnen. Den getesteten Stand auf GitHub sichern und den übertragenen Commit prüfen.
+
+## 6. Ursprüngliche nächste Schritte (von Florian mit 👍 bestätigt)
 1. **Abwehr als Team:** gestaffelte Linie in zwei Reihen und ein letzter Mann, Verschieben mit der Kugel, nach Ballverlust zurücklaufen (der Nächste am Ball presst), ein bis zwei Spieler des angreifenden Teams sichern hinten ab, höchstens zwei Spieler pro Team bei einer freien Kugel (kein Knäuel). Dazu neue Prüfungen: „letzter Mann fehlt“, „Lücke zu groß“, „mehr als 2 Spieler am Ball“.
 2. **Zielwerte mit Florian festlegen:** Zonendauer (aktuell nur ca. 9 s, das ist zu kurz), Passquote, Zweikämpfe.
 3. Dann Feinheiten. Danach folgen: Trainer, Aufstellung und Runden, Ermüdung, Wechsel und Kapitän, Fouls, Liga-Welt, Trainingssystem, Automatisierung, Supabase-Website, 3D-Ansicht und Reportertexte.

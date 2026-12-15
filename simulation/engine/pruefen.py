@@ -9,6 +9,7 @@ So müssen Fehler nicht einzeln in Clips gesucht werden. Jede Prüfung zählt,
 wie oft etwas passiert, das ein echter Spieler (fast) nie machen würde.
 """
 
+from collections import Counter
 import math
 import random
 import sys
@@ -31,9 +32,11 @@ entscheidungen = 0
 beispiele = {}          # Prüfung -> Startzahl einer Zone, in der es passiert ist (für Fehler-Clips)
 weg_schauen = [0, 0]   # [schaut weg, alle Momente] - stehende Spieler nahe einer freien Kugel
 zonen_dauer = 0.0
+offensive = Counter()
+startseed = next((int(a.split("=")[1]) for a in sys.argv if a.startswith("--start=")), 10000)
 
 for i in range(anzahl):
-    random.seed(10000 + i)
+    random.seed(startseed + i)
     vorher = dict(zaehler)
     ta, tb = testteams(3, 3)
     z = Zone(ta, tb)
@@ -99,6 +102,8 @@ for i in range(anzahl):
     z.spielen()
     denken.waehle = original
     zonen_dauer += z.ende_bei
+    offensive.update(z.statistik)
+    offensive["anstoss"] += int(z.punkte[z.anstoss.name] > 0)
     if zustand["chance"] is not None:
         team, _ = zustand["chance"]
         if z.punkte[team.name] == 0:
@@ -113,9 +118,14 @@ for i in range(anzahl):
 
     for name in zaehler:
         if zaehler[name] > vorher[name] and name not in beispiele:
-            beispiele[name] = 10000 + i
+            beispiele[name] = startseed + i
 
 print(f"{anzahl} Zonen (3 gegen 3), Ø Dauer {zonen_dauer / anzahl:.1f} s, {entscheidungen} Entscheidungen von Kugelträgern\n")
+print(f"Anstoßteam trifft in {offensive['anstoss']} von {anzahl} Zonen")
+print(f"{offensive['paesse']} Pässe, {offensive['gezielt']} beim vorgesehenen Empfänger, "
+      f"{offensive['abgefangen']} abgefangen, {offensive['doppelpaesse']} Doppelpässe")
+print(f"Gestartete Laufpläne: {offensive['scheinlauf']} Scheinläufe, "
+      f"{offensive['kreuzen']} Kreuzungen, {offensive['ueberzahl']} Überzahlangebote")
 for name, n in zaehler.items():
     print(f"  {n:5d}  ({n / anzahl:5.2f} pro Zone)  {name}")
 print(f"  {weg_schauen[0] / max(weg_schauen[1], 1) * 100:5.1f} %  der Momente: Spieler steht nahe einer freien Kugel und schaut länger als 0,5 s von ihr weg")

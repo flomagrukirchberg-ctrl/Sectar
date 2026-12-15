@@ -18,6 +18,7 @@ Abwehr:      stellen (Abstand halten), zur Seite abdrängen, angreifen, Kugel he
 """
 
 import math
+from dataclasses import dataclass
 import random
 
 from feld import BREITE, LAENGE, KORB_ABSTAND, ziellinie, korb
@@ -57,7 +58,7 @@ def abstand_punkt_strecke(p, a, b):
     return dist(p, (a[0] + t * ax, a[1] + t * ay)), t
 
 
-def sieht(s, o):
+def im_blick(s, o):
     """Sieht Spieler s den Spieler o gerade?"""
     d = dist(pos(s), pos(o))
     if d < 3.5:
@@ -66,10 +67,37 @@ def sieht(s, o):
     sichtfeld = math.radians(110 + 110 * su)
     richtung = math.atan2(o.y - s.y, o.x - s.x)
     winkel = abs((richtung - s.blick + math.pi) % (2 * math.pi) - math.pi)
-    if winkel <= sichtfeld / 2 and d <= 12 + 25 * su:
-        return True
-    return random.random() < 0.25 * su   # Schulterblick
+    return winkel <= sichtfeld / 2 and d <= 12 + 25 * su
 
+
+def sieht(s, o):
+    return im_blick(s, o) or random.random() < 0.25 * s.wert("spieluebersicht")
+
+
+class Laufmuster:
+    """Ein Beobachter, ein Gegner. Ein Seitensprint zählt nur einmal."""
+
+    def __init__(self):
+        self.richtung = 0
+        self.tendenz = 0.0
+        self.zuletzt = -100.0
+
+    def beobachten(self, d, tr, t):
+        pause = t - self.zuletzt
+        self.tendenz *= math.exp(-pause / (3 + 9 * d.wert("konzentration")))
+        self.zuletzt = t
+        if pause > 0.6:
+            self.richtung = 0
+        if abs(tr.vy) < 1:
+            self.richtung = 0
+            return self.tendenz * d.wert("antizipation")
+        if abs(tr.vy) >= 2.5:
+            seite = 1 if tr.vy > 0 else -1
+            if seite != self.richtung:
+                self.richtung = seite
+                lernen = 0.15 + 0.55 * d.wert("lernfaehigkeit")
+                self.tendenz += lernen * (seite - self.tendenz)
+        return 0.0
 
 def waehle(optionen, s):
     """optionen: Liste von (bewertung, name, ausführen). Gewichtet zufällig wählen."""
@@ -143,9 +171,23 @@ def zeit_bis(s, p):
 # ----------------------------------------------------------------------
 # Haupteinstieg: jeden Schritt aufgerufen
 # ----------------------------------------------------------------------
+def _seitenlinie(s):
+    """Seitlichen Schwung rechtzeitig abbauen."""
+    rand = BREITE - s.y if s.vy > 0 else s.y
+    bremsweg = s.vy ** 2 / (2 * s.beschleunigung() * 0.8)
+    if abs(s.vy) > 0.3 and rand < bremsweg + 0.9:
+        s.ziel = (s.x + s.team.richtung, s.y - math.copysign(2, s.vy))
+        s.tempo_wunsch = 1.0
+
+
 def alle_denken(zone):
     t = zone.t
     k = zone.kugel
+    if k.traeger is not zone.plan_traeger or zone.ruhend_fuer is not None:
+        zone.laufplaene.clear()
+        zone.plan_traeger = k.traeger
+        for spieler in zone.alle:
+            spieler.fordert_ball = False
     # laufende Tricks und Täuschungen weiterführen
     for s in zone.alle:
         if s.manoever is not None:
@@ -153,6 +195,8 @@ def alle_denken(zone):
         elif t < s.getaeuscht_bis:
             pass   # Ziel wurde beim Hereinfallen gesetzt, er läuft der Finte hinterher
 
+    if k.traeger and zone.ruhend_fuer is None:
+        _seitenlinie(k.traeger)
     if zone.ruhend_fuer is not None:
         _nach_aus(zone)
         return
@@ -160,6 +204,9 @@ def alle_denken(zone):
     team_besitz = zone.besitz()
     if team_besitz is None:
         _freie_kugel(zone)
+        for spieler in zone.alle:
+            if spieler.plan == "zur_kugel":
+                _seitenlinie(spieler)
         return
 
     traeger = k.traeger
@@ -206,6 +253,8 @@ def _traeger(zone, s):
     r = s.team.richtung
     linie = ziellinie(r)
     gegner_alle = [g for g in zone.gegner(s.team).spieler if not g.liegt(t)]
+    for m, plan in zone.laufplaene.items():
+        m.fordert_ball = _hoert(s, m, plan, t)
     gegner = [g for g in gegner_alle if sieht(s, g)]
     mitspieler = [m for m in s.team.spieler if m is not s and not m.liegt(t) and (sieht(s, m) or m.fordert_ball)]
     vmax = s.max_tempo(True)
@@ -238,6 +287,11 @@ def _traeger(zone, s):
     vorne = [g for g in gegner if (g.x - s.x) * r > -0.5]
     naechster = min(vorne, key=lambda g: dist(pos(g), pos(s))) if vorne else None
 
+    vorsprung = durchbruch(pos(s), vmax, r, gegner, 0, t) if (linie - s.x) * r < 20 else 0
+    if s.tempo() < 2 and vorsprung == 0:
+        freie_bahn = durchbruch(pos(s), vmax, r, gegner_alle, 0, t)
+        if freie_bahn > 0.8:
+            vorsprung = freie_bahn
     # --- Laufen in verschiedene Richtungen ---
     for winkel_grad in (-80, -55, -30, -12, 0, 12, 30, 55, 80, 135, 180, -135):
         w = math.radians(winkel_grad)
@@ -247,6 +301,8 @@ def _traeger(zone, s):
         zeit = laenge / vmax
         gefahr = _gefahr(zone, s, p, zeit, gegner)
         wert = wert_position(p, vmax, r, gegner, zeit, t) - gefahr * VERLUST_WERT * (1.1 - 0.5 * risiko)
+        if abs(winkel_grad) <= 12:
+            wert += min(5, max(0, vorsprung) * 6) * (0.5 + s.wert("entscheidung"))
         # Seitenlinie = Ballverlust
         if not im_feld(p[1], 0.6):
             wert -= 10.0
@@ -312,11 +368,26 @@ def _lauf(s, ziel, tempo):
     return ausfuehren
 
 
+def _laufpass(s, m, plan):
+    """Fangpunkt aus Schwung, Antritt und angekündigter Richtung schätzen."""
+    flug = 0.4 + dist(pos(s), pos(m)) / 15
+    for _ in range(2):
+        x, y = m.x + m.vx * flug, m.y + m.vy * flug
+        if plan:
+            dx, dy = plan.ziel[0] - x, plan.ziel[1] - y
+            spielraum = 0.5 * m.beschleunigung() * flug ** 2
+            anteil = min(1, spielraum / max(0.01, math.hypot(dx, dy)))
+            x, y = x + dx * anteil, y + dy * anteil
+        flug = max(0.4, dist(pos(s), (x, y)) / (8 + 4 * s.wert("wurfkraft")))
+    return (x, y), flug
+
+
 def _pass_optionen(zone, s, mitspieler, gegner, risiko):
     """Für jeden gesehenen Mitspieler mehrere Passarten bewerten."""
     r = s.team.richtung
     linie = ziellinie(r)
     optionen = []
+    vorsprung_pass = durchbruch(pos(s), s.max_tempo(True), r, gegner, 0, zone.t)
     max_weite = 8.0 + 7.0 * s.wert("wurfkraft")
     for m in mitspieler:
         if m.liegt(zone.t) or dist(pos(s), pos(m)) < 2.0:
@@ -324,12 +395,14 @@ def _pass_optionen(zone, s, mitspieler, gegner, risiko):
         kandidaten = []
         # direkter Pass (vorhalten auf seinen Laufweg)
         d = dist(pos(s), pos(m))
-        tf = 0.35 + d / 13.0
-        kandidaten.append(("pass", (m.x + m.vx * tf, m.y + m.vy * tf), tf))
+        plan = zone.laufplaene.get(m) if m.fordert_ball else None
+        punkt, tf = _laufpass(s, m, plan)
+        kandidaten.append(("pass", punkt, tf))
+
         if d < 7:
             kandidaten.append(("rollpass", (m.x + m.vx * d / 6, m.y + m.vy * d / 6), d / 6.0 + 0.2))
         # Steilpass: in den Raum vor ihn, Richtung gegnerische Linie
-        for vor in (4.0, 7.0):
+        for vor in (2.0, 4.0, 7.0):
             zx = m.x + r * vor + m.vx * 0.3
             zy = m.y + m.vy * 0.5
             zx = min(zx, linie + 4.0) if r == 1 else max(zx, linie - 4.0)
@@ -345,17 +418,44 @@ def _pass_optionen(zone, s, mitspieler, gegner, risiko):
             if dz < 2.5 or dz > max_weite or not im_feld(ziel[1], 0.3):
                 continue
             p = _pass_erfolg(zone, s, m, ziel, flug, art, gegner)
-            if p < 0.05:
+            technik = ("pass_lang" if dz >= 9 else "pass_kurz") if art == "pass" else art
+            streuung = 0.15 + dz * (0.09 - 0.075 * s.wert(technik))
+            if not im_feld(ziel[1], 2 * streuung + m.reichweite()):
+                continue
+            p *= math.erf(m.reichweite() / (math.sqrt(2) * streuung))
+            if vorsprung_pass > 0.5 and (m.x - s.x) * r < 1:
+                continue
+            # Bleibt nach der Reaktion des Empfängers Zeit zum Weiterspielen?
+            kombi = (art == "pass" and dz < 8 and vorsprung_pass < 0.3
+                     and im_feld(ziel[1], 2) and (m.fordert_ball or m.tempo() > 3)
+                     and (ziel[0] - s.x) * r > 0)
+            if kombi:
+                zeit = flug + m.reaktion_sek()
+                frei = min((dist(ziel, (g.x + zeit * g.vx, g.y + zeit * g.vy))
+                            for g in gegner), default=9)
+                kombi = frei > 2.5
+            mindestwert = 0.45 - 0.15 * risiko
+            if kombi:
+                mindestwert -= 0.15 * s.wert("pass_timing")
+            if p < mindestwert:
                 continue
             if (ziel[0] - linie) * r > 0.3:
                 nachher = TREFFER_WERT                    # Fang hinter der Linie = Treffer
             else:
                 nachher = wert_position(ziel, m.max_tempo(True), r, gegner, flug + 0.3, zone.t)
             wert = p * nachher - (1 - p) * VERLUST_WERT * (1.2 - 0.6 * risiko)
+            if art == "rollpass":
+                wert -= 3
+            if art == "steilpass":
+                wert -= max(0, flug - 1) * 6
             if art in ("steilpass", "bogenpass"):
                 wert += s.wert("kreativitaet") * 0.5
             if m.fordert_ball:
                 wert += 1.0
+            if kombi:
+                wert += p * (2 + 4 * s.wert("pass_timing"))
+            if zone.rueckpass_an is m and zone.t < zone.rueckpass_bis and (m.x - s.x) * r > 0:
+                wert += 4 * p * s.wert("direktpass")
             optionen.append((wert, f"{art}:{m.nummer}", _pass_ausfuehren(zone, s, m, ziel, art, flug)))
     return optionen
 
@@ -367,12 +467,21 @@ def _pass_erfolg(zone, s, m, ziel, flug, art, gegner):
     if art == "steilpass":
         t_m -= 0.2 * m.wert("laufweg_timing")
     erreichen = 1.0 if t_m <= flug + 0.2 else max(0.0, 1.0 - (t_m - flug - 0.2) * 1.2)
+    ohne_antritt = (m.x + m.vx * flug, m.y + m.vy * flug)
+    korrektur = dist(ohne_antritt, ziel) - m.reichweite()
+    reserve = 0.5 * m.beschleunigung() * flug ** 2
+    erreichen *= max(0, 1 - max(0, korrektur - reserve * 0.7) / 2)
     # Kann ein Gegner den Ball unterwegs abfangen?
     abfang = 0.0
     richtung = math.atan2(ziel[1] - s.y, ziel[0] - s.x)
     for g in gegner:
         if g.liegt(zone.t):
             continue
+        for dt in (0.05, 0.1, 0.15, 0.2):
+            ball = (s.x + (ziel[0] - s.x) * dt / flug, s.y + (ziel[1] - s.y) * dt / flug)
+            if dist(ball, (g.x + g.vx * dt, g.y + g.vy * dt)) < g.reichweite() + 0.35:
+                abfang = max(abfang, 0.96)
+                break
         # Steht ein Gegner direkt am Werfer in Passrichtung, blockt er den Ball sofort
         dg = dist(pos(g), pos(s))
         if dg < 2.5:
@@ -388,9 +497,12 @@ def _pass_erfolg(zone, s, m, ziel, flug, art, gegner):
             py = s.y + (ziel[1] - s.y) * anteil
             if art == "bogenpass" and anteil < 0.85:
                 continue                 # in der Mitte ist ein Bogenpass zu hoch
-            if art == "rollpass" or True:
-                pass
+
+
             tb = flug * anteil
+            weg = dist((g.x + g.vx * tb, g.y + g.vy * tb), (px, py))
+            if weg < g.reichweite() + 0.4 + 0.25 * g.beschleunigung() * tb ** 2:
+                abfang = max(abfang, 0.85)
             tg = dist(pos(g), (px, py)) / g.max_tempo() + g.reaktion_sek()
             if tg < tb + 0.15:
                 abfang = max(abfang, 0.35 + 0.4 * g.wert("abfangen") if anteil < 1.0 else 0.4)
@@ -402,6 +514,7 @@ def _pass_erfolg(zone, s, m, ziel, flug, art, gegner):
 def _pass_ausfuehren(zone, s, m, ziel, art, flug):
     def ausfuehren():
         zone.passen(s, m, ziel, art, flug)
+        zone.kugel.wurf["anschluss"] = _anschlusslauf(s, ziel, zone.gegner(s.team).spieler)
         m.plan = "ball_annehmen"
         m.ziel = ziel
         m.tempo_wunsch = 1.0
@@ -490,19 +603,121 @@ def _manoever_schritt(zone, s):
 # ----------------------------------------------------------------------
 # Mitspieler ohne Kugel
 # ----------------------------------------------------------------------
+@dataclass(frozen=True)
+class Laufplan:
+    art: str
+    ziel: tuple
+    start: float
+    bis: float
+    ruf: bool
+
+
+def _hoert(m, rufer, plan, t):
+    return (plan.ruf and plan.start + m.reaktion_sek() <= t < plan.bis
+            and dist(pos(m), pos(rufer)) <= 5 + 13 * rufer.wert("kommunikation"))
+
+
+def _vorschau(m, ziel):
+    anteil = min(1, 0.5 * m.max_tempo() / max(0.01, dist(pos(m), ziel)))
+    return (m.x + anteil * (ziel[0] - m.x), m.y + anteil * (ziel[1] - m.y))
+
+
+def _abstimmen(zone, m, traeger, gegner, optionen):
+    t = zone.t
+    plan = zone.laufplaene.get(m)
+    weiter = plan and t < plan.bis and dist(pos(m), plan.ziel) > 1
+    rufe, sichtbar = [], []
+    for o in m.team.spieler:
+        if o in (m, traeger) or o.liegt(t):
+            continue
+        ansage = zone.laufplaene.get(o)
+        if ansage and _hoert(m, o, ansage, t):
+            rufe.append(_vorschau(o, ansage.ziel))
+        elif im_blick(m, o):
+            sichtbar.append((o.x + 0.5 * o.vx, o.y + 0.5 * o.vy))
+
+    bewertet = []
+    for wert, art, ziel in optionen:
+        passend = weiter and art == plan.art and dist(ziel, plan.ziel) < 3
+        bald = _vorschau(m, plan.ziel if passend else ziel)
+        konflikt = any(dist(bald, p) < 2 for p in rufe)
+        if konflikt:
+            wert -= 2 + 3 * m.wert("teamgeist")
+        if any(dist(bald, p) < 2 for p in sichtbar):
+            wert -= 3
+        bleibt = (passend and not konflikt and not any(
+            im_blick(m, g) and dist(bald, (g.x + g.vx * 0.5, g.y + g.vy * 0.5)) < 1.5
+            for g in gegner))
+        if bleibt:
+            wert += 1 + 2 * m.wert("disziplin")
+        bewertet.append((wert, art, (ziel, bleibt, konflikt)))
+    _, art, (ziel, bleibt, konflikt) = waehle(bewertet, m)
+    if bleibt:
+        zone.statistik["lauf_fortgesetzt"] += 1
+        return plan
+    if not konflikt and any(o[2][2] for o in bewertet):
+        zone.statistik["abgestimmt"] += 1
+    dauer = 0.45 + 0.55 * m.wert("laufweg_timing")
+    ruf = random.random() < 0.5 * m.wert("ball_fordern") and art != "anbieten_hinten"
+    if ruf:
+        zone.statistik["zurufe"] += 1
+    return Laufplan(art, ziel, t, t + dauer, ruf)
+
+
+def _kombination(m, tr, gegner, t):
+    """Ergänzende Laufwege bei Druck. Die Deckung entscheidet selbst, ob sie folgt."""
+    r = tr.team.richtung
+    if dist(pos(m), pos(tr)) > 10 or (ziellinie(r) - tr.x) * r < 8:
+        return []
+    vorne = [g for g in gegner if -1 < (g.x - tr.x) * r < 7 and im_blick(m, g)]
+    if not vorne:
+        return []
+    partner = [a for a in m.team.spieler if a not in (tr, m) and not a.liegt(t)
+               and dist(pos(a), pos(tr)) < 10 and im_blick(m, a)]
+    seite = 1 if m.y >= tr.y else -1
+    nah = min(vorne, key=lambda g: dist(pos(m), pos(g)))
+    optionen = []
+    naechster = min([m, *partner], key=lambda a: (dist(pos(a), pos(tr)), a.nummer))
+    if t < getattr(tr, "festgehalten_bis", 0) and m is naechster:
+        kurz = (tr.x - r, max(1, min(BREITE - 1, tr.y + seite * 4)))
+        if all(dist(pos(g), kurz) > 1.5 for g in vorne):
+            return [(6 + 5 * m.wert("teamgeist"), "anbieten_hinten", kurz)]
+        return []
+    if any(a.plan == "scheinlauf" for a in partner):
+        y = max(1, min(BREITE - 1, tr.y + seite * 3))
+        kurz = (tr.x + r * 2, y)
+        if dist(kurz, pos(tr)) >= 3 and all(dist(pos(g), kurz) > 1.5 for g in vorne):
+            return [(5 + 5 * m.wert("teamgeist"), "freilaufen", kurz)]
+        return []
+    if partner and dist(pos(m), pos(nah)) < 3 and abs(nah.y - tr.y) < 3.5:
+        rand = BREITE - 1 if seite > 0 else 1
+        if abs(rand - m.y) > 1.5:
+            optionen.append((3 + 5 * m.wert("teamgeist"), "scheinlauf", (tr.x + r * 9, rand)))
+    for a in partner:
+        richtung = 1 if a.vy > 0 else -1
+        if ((a.x - m.x) * r > 1 and (m.y - a.y) * richtung > 0.5
+                and abs(a.vy) > 0.5 and abs(a.y - m.y) < 6):
+            ziel = (a.x + r * 2, a.y - richtung * 2.5)
+            abstand, _ = abstand_punkt_strecke(pos(tr), pos(m), ziel)
+            if im_feld(ziel[1], 1) and abstand > 1.5:
+                optionen.append((5 + 6 * m.wert("hinterlaufen"), "kreuzen", ziel))
+                break
+    ziel = (tr.x + r * 3.5, tr.y + seite * 3.5)
+    mitte = (tr.x + r * 2, tr.y + seite * 1.75)
+    if (im_feld(ziel[1], 1) and sum(dist(pos(g), mitte) < 4 for g in vorne) == 1
+            and all(dist(pos(g), ziel) > 2 for g in vorne)):
+        optionen.append((3 + 5 * m.wert("taktikverstaendnis"), "ueberzahl", ziel))
+    return optionen
+
+
 def _mitspieler(zone, m, traeger):
     t = zone.t
-    k = zone.kugel
-    if m.plan == "ball_annehmen" and k.frei() and k.wurf and k.wurf.get("empfaenger") is m:
-        m.ziel = k.landepunkt()
-        m.tempo_wunsch = 1.0
-        m.schaut_auf = None
-        return
+
     m.schaut_auf = None
     r = m.team.richtung
     linie = ziellinie(r)
     gegner = [g for g in zone.gegner(m.team).spieler if not g.liegt(t)]
-    andere = [o for o in m.team.spieler if o is not m and o is not traeger]
+
     optionen = []
     for vor in (-4.0, 3.0, 7.0, 12.0, 18.0):
         for y in (1.5, 4.0, 6.0, 8.0, 10.5):
@@ -518,27 +733,27 @@ def _mitspieler(zone, m, traeger):
                     + wert_position(p, m.max_tempo(True), r, gegner, t_m, t) * 0.35 * (0.5 + m.wert("luecken_erkennen")))
             if weg < 1.5:
                 wert -= 3.0
-            for o in andere:
-                if dist(o.ziel, p) < 3.5:
-                    wert -= 3.0
+
             if dist(pos(traeger), p) < 3.0:
                 wert -= 4.0
             name = "anbieten_hinten" if vor < 0 else ("tiefe" if vor >= 12 else "freilaufen")
             optionen.append((wert, name, p))
+    if m is zone.rueckpass_an and t < zone.rueckpass_bis:
+        optionen.append((5 + 6 * m.wert("laufweg_timing"), "doppelpass", zone.rueckpass_ziel))
     # Hinterlaufen: hinter dem Träger vorbei auf die andere Seite
     if dist(pos(m), pos(traeger)) < 9:
         andere_seite = BREITE - traeger.y
         p = (traeger.x + r * 5.0, max(1.5, min(BREITE - 1.5, andere_seite)))
         wert = 2.0 + 5.0 * m.wert("hinterlaufen") - (2.0 if (m.x - traeger.x) * r > 2 else 0)
         optionen.append((wert, "hinterlaufen", p))
-    wahl = waehle([(o[0], o[1], o) for o in optionen], m)
-    _, name, p = wahl[2]
-    m.plan = name
-    m.ziel = p
-    # Timing: wer gut timt, startet in die Tiefe erst, wenn der Träger Zeit zum Passen hat
-    m.tempo_wunsch = 1.0 if name in ("tiefe", "hinterlaufen") else 0.75
-    m.fordert_ball = random.random() < 0.5 * m.wert("ball_fordern") and name != "anbieten_hinten"
-
+    optionen.extend(_kombination(m, traeger, gegner, t))
+    plan = _abstimmen(zone, m, traeger, gegner, optionen)
+    kombinationen = ("scheinlauf", "kreuzen", "ueberzahl")
+    if plan.art in kombinationen and plan is not zone.laufplaene.get(m):
+        zone.statistik[plan.art] += 1
+    zone.laufplaene[m] = plan
+    m.plan, m.ziel = plan.art, plan.ziel
+    m.tempo_wunsch = 1.0 if plan.art in ("tiefe", "hinterlaufen", "doppelpass", *kombinationen) else 0.75
 
 # ----------------------------------------------------------------------
 # Abwehr
@@ -598,8 +813,14 @@ def _verteidiger(zone, d, traeger, rolle):
             return
 
     d.schaut_auf = (traeger.x, traeger.y)
+    erwartung = 0.0
+    if im_blick(d, traeger) and not traeger.liegt(t):
+        paar = (d, traeger)
+        if paar not in zone.laufmuster:
+            zone.laufmuster[paar] = Laufmuster()
+        erwartung = zone.laufmuster[paar].beobachten(d, traeger, t)
     if art == "druck":
-        _druck_machen(zone, d, traeger, ra)
+        _druck_machen(zone, d, traeger, ra, erwartung)
     elif art == "absichern":
         # Schräg hinter dem ersten Verteidiger, zwischen Träger und Linie
         abstand = 4.0 + 2.0 * (1 - d.wert("absichern"))
@@ -623,7 +844,7 @@ def _verteidiger(zone, d, traeger, rolle):
     d.ziel = (d.ziel[0], max(-0.5, min(BREITE + 0.5, d.ziel[1])))
 
 
-def _druck_machen(zone, d, tr, ra):
+def _druck_machen(zone, d, tr, ra, erwartung):
     """Der Verteidiger am Träger: stellen, abdrängen, angreifen oder herausschlagen."""
     t = zone.t
     abstand = dist(pos(d), pos(tr))
@@ -655,6 +876,10 @@ def _druck_machen(zone, d, tr, ra):
         luecke = 1.2 + 1.3 * d.wert("geduld")
         ziel = (tr.x + ra * luecke + tr.vx * 0.35, tr.y + tr.vy * 0.35 + versatz)
         wert = 2.0 + 3.0 * d.wert("geduld") + 2.0 * d.wert("stellungsspiel")
+        if abstand > 2.2 and erwartung and im_feld(tr.y + math.copysign(2, erwartung)):
+            ziel = (ziel[0], ziel[1] + erwartung)
+            wert += abs(erwartung) * d.wert("taktikverstaendnis")
+            zone.statistik["laufweg_gelesen"] += 1
         optionen.append((wert, "stellen", ziel, 1.0))
         # Angreifen: lohnt sich, wenn der Träger langsam ist, an der Seite klebt, nah an der Linie
         # ist oder ein Kollege absichert
@@ -707,6 +932,17 @@ def _druck_machen(zone, d, tr, ra):
 # ----------------------------------------------------------------------
 # Freie Kugel und nach Aus
 # ----------------------------------------------------------------------
+def _anschlusslauf(s, ziel, gegner):
+    r = s.team.richtung
+    x = s.x + r * min(9, abs(ziellinie(r) - s.x) + 1)
+
+    def platz(p):
+        deckung = min((dist(pos(g), p) for g in gegner if im_blick(s, g)), default=10)
+        return min(5, deckung) + min(5, dist(p, ziel)) - 0.4 * abs(p[1] - s.y)
+
+    return max(((x, y) for y in (1.5, 4.5, 7.5, 10.5)), key=platz)
+
+
 def _freie_kugel(zone):
     """Freie oder fliegende Kugel: Wer sie (fast) rechtzeitig erreicht, geht hin.
     Die anderen sichern torseitig ab - mit Blick zur Kugel, damit sie reagieren können."""
@@ -724,6 +960,25 @@ def _freie_kugel(zone):
         frei.sort(key=lambda s: zeit_bis(s, ziel))
         eigene = ziellinie(-team.richtung)
         for i, s in enumerate(frei):
+            if (empfaenger and team is empfaenger.team and s is not empfaenger
+                    and not k.am_boden() and "anschluss" in k.wurf
+                    and zeit_bis(empfaenger, ziel) < restflug + 0.2 and empfaenger in frei):
+                if s is k.wurf["werfer"]:
+                    s.ziel, s.plan = k.wurf["anschluss"], "doppelpass"
+                else:
+                    y = 1.5 if ziel[1] > BREITE / 2 else BREITE - 1.5
+                    s.ziel, s.plan = (ziel[0] + team.richtung * 3, y), "breite"
+                s.tempo_wunsch, s.schaut_auf = 1.0, None
+                continue
+            if s is empfaenger and not k.am_boden() and restflug > 0:
+                dx, dy = ziel[0] - s.x, ziel[1] - s.y
+                weg = max(0.01, math.hypot(dx, dy))
+                tempo = (s.vx * dx + s.vy * dy) / weg
+                if tempo > 0 and tempo * restflug > weg + s.reichweite():
+                    soll = max(0, 2 * weg / restflug - tempo)
+                    s.tempo_wunsch = min(1, soll / s.max_tempo())
+                    s.ziel, s.plan, s.schaut_auf = ziel, "ball_annehmen", None
+                    continue
             erreichbar = zeit_bis(s, ziel) < restflug + 0.4 + 0.3 * s.wert("antizipation")
             if s is empfaenger or i < 2 or erreichbar:
                 s.ziel, s.tempo_wunsch, s.plan = ziel, 1.0, "zur_kugel"
@@ -749,6 +1004,10 @@ def _nach_aus(zone):
         return   # alle liegen gerade, kurz warten
     holer = min(stehend, key=lambda s: dist(pos(s), (k.x, k.y)))
     holer.ziel, holer.tempo_wunsch = (k.x, k.y), 1.0
+    if zone.ruhend_abstand >= 5:
+        dx, dy = k.x - holer.x, k.y - holer.y
+        norm = math.hypot(dx, dy) or 1
+        holer.ziel = (k.x + 3 * dx / norm, k.y + 3 * dy / norm)
     for s in team.spieler:
         if s is not holer:
             s.ziel = (k.x + team.richtung * 6, BREITE / 2 + (s.y - BREITE / 2) * 0.8)

@@ -89,3 +89,49 @@ class Einzelaktionen(unittest.TestCase):
         self.z.t = 0.5
         denken._manoever_schritt(self.z, self.s)
         self.assertEqual(self.z.statistik["trickfolgen"], 0)
+
+    def zweiten_verteidiger(self, x, y):
+        _, team = testteams(1, 1)
+        g = team.spieler[0]
+        self.z.teams[1].spieler.append(g)
+        g.x, g.y = x, y
+        return g
+
+    def test_deckung_auf_einer_ausbruchseite(self):
+        g = self.zweiten_verteidiger(28, 8)
+        rechts = denken._ausbruchsziel(self.s, "koerpertaeuschung", 1)
+        links = denken._ausbruchsziel(self.s, "koerpertaeuschung", -1)
+        deckung = denken._deckung_am_ausbruch
+        self.assertGreater(deckung(self.s, rechts, [g], 0, 0.6),
+                           deckung(self.s, links, [g], 0, 0.6))
+        g.getaeuscht_bis = 1
+        self.assertEqual(deckung(self.s, rechts, [g], 0, 0.6), 0)
+
+    def test_ausbruch_unter_druck_wechselt_die_seite(self):
+        self.zweiten_verteidiger(27.1, 6.875)
+        self.g.y = 10
+        self.start()
+        self.z.t = 0.4
+        denken._manoever_schritt(self.z, self.s)
+        self.assertEqual(self.z.statistik["finte_ausweichen"], 1)
+        self.assertLess(self.s.ziel[1], self.s.y)
+
+    def test_tempowechsel_abbrechen_wenn_spur_blockiert(self):
+        self.zweiten_verteidiger(27.1, 6)
+        self.g.y = 10
+        self.start("tempowechsel")
+        self.z.t = 0.55
+        denken._manoever_schritt(self.z, self.s)
+        self.assertEqual(self.z.statistik["finte_abbruch"], 1)
+        self.assertIsNone(self.s.manoever)
+        self.assertEqual(self.s.naechste_entscheidung, self.z.t)
+
+    def test_laufrichtung_des_zweiten_verteidigers(self):
+        g = self.zweiten_verteidiger(27.5, 6)
+        self.s.w["antizipation"] = 99
+        ziel = denken._ausbruchsziel(self.s, "koerpertaeuschung", 1)
+        g.vy = 3
+        zur_luecke = denken._deckung_am_ausbruch(self.s, ziel, [g], 0, 0.6)
+        g.vy = -3
+        aus_der_luecke = denken._deckung_am_ausbruch(self.s, ziel, [g], 0, 0.6)
+        self.assertGreater(zur_luecke, aus_der_luecke)

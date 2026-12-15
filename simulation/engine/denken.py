@@ -292,6 +292,8 @@ def _traeger(zone, s):
         freie_bahn = durchbruch(pos(s), vmax, r, gegner_alle, 0, t)
         if freie_bahn > 0.8:
             vorsprung = freie_bahn
+    # Nach dem Abbruch den gerade erkannten Gegenspieler beim neuen Antritt beachten.
+    spur_zu = s.plan == "finte_abbruch"
     # --- Laufen in verschiedene Richtungen ---
     for winkel_grad in (-80, -55, -30, -12, 0, 12, 30, 55, 80, 135, 180, -135):
         w = math.radians(winkel_grad)
@@ -303,6 +305,9 @@ def _traeger(zone, s):
         wert = wert_position(p, vmax, r, gegner, zeit, t) - gefahr * VERLUST_WERT * (1.1 - 0.5 * risiko)
         if abs(winkel_grad) <= 12:
             wert += min(5, max(0, vorsprung) * 6) * (0.5 + s.wert("entscheidung"))
+        if spur_zu:
+            druck = _deckung_am_ausbruch(s, p, gegner, t, 0.45)
+            wert -= 0.6 * druck * VERLUST_WERT
         # Seitenlinie = Ballverlust
         if not im_feld(p[1], 0.6):
             wert -= 10.0
@@ -330,15 +335,26 @@ def _traeger(zone, s):
             if art == "tempowechsel" and not (2.5 < d < 7.0):
                 continue
             p = _trick_chance(s, naechster, art)
-            # Gelingt der Trick, ist dieser Gegner für einen Moment aus dem Spiel.
-            # Ausbruch auf die Seite, auf der der Weg (mit allen anderen Gegnern) besser ist.
+            # Effektiven Ausbruch bewerten, einschließlich des Wegs bis dorthin.
             ohne = [g for g in gegner if g is not naechster]
             seiten = []
             for seite in (1.0, -1.0):
                 py = max(0.8, min(BREITE - 0.8, s.y + seite * 2.5))
-                seiten.append((wert_position((s.x + r * 3.0, py), vmax, r, ohne, 0.6, t), seite))
+                zur_linie = wert_position((s.x + r * 3, py), vmax, r, ohne, 0.6, t)
+                ziel = _ausbruchsziel(s, art, seite)
+                zeit = TRICKS[art][0] + 0.45
+                druck = _deckung_am_ausbruch(s, ziel, ohne, t, zeit)
+                seiten.append((zur_linie - max(0, druck - 0.20) * VERLUST_WERT, seite))
             danach, ausbruch = max(seiten)
             wert = p * danach - (1 - p) * VERLUST_WERT * 0.6 + kreativ * 1.0 - 1.0
+            # Schon die Täuschung kostet Zeit. Wer auf die falsche Seite antäuscht,
+            # kann einem nachrückenden Verteidiger die Kugel praktisch entgegenhalten.
+            fake = TRICKS[art][0]
+            if ohne and fake > 0:
+                ziel_finte = (s.x + r * (2 if art == "tempowechsel" else 1),
+                              s.y if art == "tempowechsel" else s.y - ausbruch * 2)
+                druck_finte = _deckung_am_ausbruch(s, ziel_finte, ohne, t, fake)
+                wert -= max(0, druck_finte - 0.2) * VERLUST_WERT
             # Im Pulk ist der Vorteil gegenüber einem einzelnen Gegner wenig wert.
             if d < 5 and all(dist(pos(g), pos(s)) > 5 for g in ohne):
                 wert += 4 * max(0, _schwaeche(s, naechster, art) - 0.1)
@@ -569,6 +585,35 @@ def _schwaeche(s, g, art):
     return max(0, vorteil) * s.wert("antizipation")
 
 
+def _ausbruchsziel(s, art, seite):
+    """Gemeinsame Laufrichtung für Bewertung und Bewegung nach einer Finte."""
+    vor, quer = (8, 0) if art == "tempowechsel" else (3, 4) if art == "haken" else (6, 2.5)
+    y = max(0.5, min(BREITE - 0.5, s.y + seite * quer))
+    return (s.x + s.team.richtung * vor, y)
+
+
+def _deckung_am_ausbruch(s, ziel, gegner, t, zeit):
+    """Druck am Laufweg aus Position und beobachteter Laufrichtung schätzen."""
+    druck = 0.0
+    voraussicht = s.wert("antizipation")
+    x, y = pos(s)
+    strecke = min(1.0, s.max_tempo(True) * zeit / max(0.01, dist((x, y), ziel)))
+    for g in gegner:
+        if g.liegt(t) or (g.x - x) * s.team.richtung < -1:
+            continue
+        for anteil in (0.5, 1.0):
+            vergangen = anteil * zeit
+            if g.getaeuscht_bis > t + vergangen:
+                continue
+            laufzeit = min(vergangen, 0.7) * voraussicht
+            gx, gy = g.x + g.vx * laufzeit, g.y + g.vy * laufzeit
+            punkt = (x + (ziel[0] - x) * anteil * strecke,
+                     y + (ziel[1] - y) * anteil * strecke)
+            abstand = dist((gx, gy), punkt)
+            druck = max(druck, max(0, 1 - abstand / (1.5 + vergangen)))
+    return druck
+
+
 def _trick_chance(s, g, art):
     angriff = 0.7 * s.wert(art) + 0.3 * s.wert("wendigkeit")
     abwehr = 0.5 * g.wert("tricks_erkennen") + 0.3 * g.wert("reaktionszeit") + 0.2 * g.wert("gleichgewicht")
@@ -624,12 +669,14 @@ def _manoever_schritt(zone, s):
         return
     r = s.team.richtung
     art, seite = m["art"], m["seite"]
-    # Taucht ein anderer Gegner direkt vor ihm auf, bricht er den Trick ab und denkt neu
-    for g in zone.gegner(s.team).spieler:
-        if g is not m["gegner"] and not g.liegt(t) and dist(pos(g), pos(s)) < 2.5 and (g.x - s.x) * r > 0:
-            s.manoever = None
-            s.naechste_entscheidung = t
-            return
+    # Vor dem Richtungswechsel auf unmittelbar sichtbaren Kontakt reagieren.
+    weitere = [g for g in zone.gegner(s.team).spieler if g is not m["gegner"]
+               and not g.liegt(t) and im_blick(s, g)]
+    if t < m["wechsel"] and any(dist(pos(g), pos(s)) < 2.5 and (g.x - s.x) * r > 0
+                               for g in weitere):
+        s.manoever = None
+        s.naechste_entscheidung = t
+        return
     if t < m["wechsel"]:
         if m.get("blickziel"):
             s.schaut_auf = m["blickziel"]
@@ -654,16 +701,39 @@ def _manoever_schritt(zone, s):
                     and 1.8 < dist(pos(s), pos(g)) < 4 and abs(g.y - s.y) < 1.8
                     and s.wert("haken") + s.wert("kreativitaet") > 1
                     and im_feld(s.y - seite * 2.5, 0.8)):
-                m["art"] = art = "haken"
-                zone.statistik["trickfolgen"] += 1
-                zone.log(f"{zone.name(s)} schließt einen Haken an")
-        # Antritt auf die andere Seite bzw. nach vorne
-        if art == "tempowechsel":
-            s.ziel = (s.x + r * 8, s.y)
-        elif art == "haken":
-            s.ziel = (s.x + r * 3.0, s.y - seite * 4.0)
-        else:
-            s.ziel = (s.x + r * 6.0, s.y - seite * 2.5)
+                art = "haken"
+        ziel = _ausbruchsziel(s, art, -seite)
+        # Beim Antritt und bei der nächsten normalen Reaktion neu einschätzen.
+        # Der Wechsel auf die Gegenseite ist pro Finte einmal möglich.
+        if weitere and t >= m.get("naechste_spurpruefung", m["wechsel"]):
+            m["naechste_spurpruefung"] = t + s.reaktion_sek()
+            zeit = min(0.6, m["ende"] - t + 0.15)
+            druck = _deckung_am_ausbruch(s, ziel, weitere, t, zeit)
+            grenze = 0.72 - 0.20 * s.wert("antizipation")
+            if druck > grenze:
+                andere = _ausbruchsziel(s, art, seite)
+                abstand = _deckung_am_ausbruch(s, andere, weitere, t, zeit)
+                # Auch den ersten Gegner beachten, falls die Täuschung vorbei ist.
+                erster = _deckung_am_ausbruch(s, andere, [m["gegner"]], t, zeit)
+                if (art != "tempowechsel" and not m.get("spur_gewechselt")
+                        and s.vy * seite > -2.0 and max(abstand, erster) + 0.20 < druck):
+                    m["seite"] = -seite
+                    m["spur_gewechselt"] = True
+                    ziel = andere
+                    zone.statistik["finte_ausweichen"] += 1
+                    zone.log(f"{zone.name(s)} wechselt beim Ausbruch die Seite")
+                else:
+                    s.manoever = None
+                    s.naechste_entscheidung = t
+                    s.plan = "finte_abbruch"
+                    zone.statistik["finte_abbruch"] += 1
+                    zone.log(f"{zone.name(s)} bricht die Finte vor dem zweiten Verteidiger ab")
+                    return
+        if art != m["art"]:
+            m["art"] = art
+            zone.statistik["trickfolgen"] += 1
+            zone.log(f"{zone.name(s)} schließt einen Haken an")
+        s.ziel = ziel
         s.tempo_wunsch = 1.0
     s.ziel = (s.ziel[0], max(0.5, min(BREITE - 0.5, s.ziel[1])))
 

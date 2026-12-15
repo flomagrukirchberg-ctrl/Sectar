@@ -169,3 +169,26 @@ Aktuelle Vergleichswerte aus den beiden Testreihen:
 | 20000–20299 | 262 | 184 | 97 | 2 | 42 | 6 |
 
 Die letzten beiden Spalten zählen begonnene Aktionen unabhängig vom Ausgang.
+
+### Finten gegen mehrere Verteidiger
+
+Der Träger schätzt anhand der sichtbaren Gegner und ihres Tempos ab,
+wie offen der Laufweg während der Täuschung und beim Ausbruch bleibt.
+Eine zugestellte Spur senkt die Bewertung des Tricks. Das Gewicht der
+Vorschau hängt von der Antizipation ab.
+
+Während des Ausbruchs prüft der Träger in Abständen seiner Reaktionszeit
+erneut, ob noch Platz bleibt. Er kann einmal die Seite wechseln, wenn
+dort auch der erste Verteidiger den Weg nicht blockiert und sein Schwung
+die Richtungsänderung erlaubt. Andernfalls kann er abbrechen und neu
+zwischen Laufen, Abschirmen und Abspielen entscheiden. Wechsel und
+Abbrüche beim Ausbruch erscheinen im Protokoll und im Prüfprogramm.
+
+Im Vergleich mit dem vorherigen Stand über 600 identische Seeds stiegen
+die Treffer des Anstoßteams von 200 auf 216. Kontaktverluste innerhalb
+einer Sekunde nach Beginn der Finte sanken von 250 auf 231. Davon gingen
+98 beziehungsweise 93 auf einen anderen Verteidiger als den ursprünglich
+mit der Finte anvisierten zurück. Das sind absolute Zahlen. Es wurden weniger Finten
+gewählt (503 → 478). In weiteren 300 Seeds sanken solche Kontaktverluste
+von 132 auf 127, darunter die Verluste durch weitere Verteidiger von 36
+auf 32. Das Anstoßteam traf dort 102 statt 106 Mal.

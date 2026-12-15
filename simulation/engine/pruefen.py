@@ -128,6 +128,8 @@ print(f"Gestartete Laufpläne: {offensive['scheinlauf']} Scheinläufe, "
       f"{offensive['kreuzen']} Kreuzungen, {offensive['ueberzahl']} Überzahlangebote")
 print(f"Einzelaktionen: {offensive['passfinten']} Passfinten, "
       f"{offensive['trickfolgen']} angeschlossene Haken")
+print(f"Reaktion auf weitere Verteidiger: {offensive['finte_ausweichen']} Seitenwechsel, "
+      f"{offensive['finte_abbruch']} Finte vor der Deckung abgebrochen")
 for name, n in zaehler.items():
     print(f"  {n:5d}  ({n / anzahl:5.2f} pro Zone)  {name}")
 print(f"  {weg_schauen[0] / max(weg_schauen[1], 1) * 100:5.1f} %  der Momente: Spieler steht nahe einer freien Kugel und schaut länger als 0,5 s von ihr weg")

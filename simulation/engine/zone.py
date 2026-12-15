@@ -73,7 +73,8 @@ class Zone:
         self.kugel_liegt = kugel_liegt   # True = Kugel liegt noch aus der Vorrunde (keine Verschiebung)
         self.statistik = {k: 0 for k in ["paesse", "steilpaesse", "angekommen", "abgefangen", "verloren",
                                           "zweikaempfe", "umgeworfen", "fumbles", "herausgeschlagen",
-                                          "finten", "finten_geglueckt", "passfinten", "trickfolgen", "aus", "korbwuerfe",
+                                          "finten", "finten_geglueckt", "passfinten", "trickfolgen",
+                                          "finte_ausweichen", "finte_abbruch", "aus", "korbwuerfe",
                                           "laufweg_gelesen", "lauf_fortgesetzt", "zurufe", "abgestimmt",
                                           "doppelpaesse", "gezielt", "scheinlauf", "kreuzen", "ueberzahl"]}
         self._aufstellen()

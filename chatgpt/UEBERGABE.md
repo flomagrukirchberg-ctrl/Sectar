@@ -53,8 +53,8 @@ Die Reihenfolge wurde mit Florian geändert. Zuerst die Offensive fertig entwick
 
 - Umgesetzt sind 6.1.1 Laufgedächtnis, 6.1.2 Laufabsichten, 6.1.3 Zurufe und die ersten Teile von 6.1.4 A mit Laufpässen, Doppelpässen und Kombinationsspiel.
 - Erste Version der Einzelaktionen umgesetzt. Blickfinte bei einer Körpertäuschung, situativer Folge-Haken, früherer Antritt, Abschirmen und Bewertung individueller Schwächen. Die Abwehrentscheidungen sind unverändert.
-- 34 Einzeltests und zwei Reihen mit je 300 Testzonen sind in `simulation/engine/README.md` dokumentiert. 392 von 530 Pässen erreichten den vorgesehenen Empfänger. Das Anstoßteam traf unverändert in 200 von 600 Zonen.
-- Offen bleiben unter anderem das Ausweichen vor dem zweiten Verteidiger und die Angriffsstrategien. Danach folgen Abwehr, Trainer und Beziehungen.
+- Die Offensive berücksichtigt weitere sichtbare Verteidiger vor und während einer Finte. Der Träger kann beim Ausbruch die Seite wechseln oder neu entscheiden. Die Stichproben zeigen weniger Kontaktverluste kurz nach Finten bei zugleich weniger begonnenen Finten. Die Treffer des Anstoßteams entwickelten sich je nach Seed-Block unterschiedlich.
+- 38 Einzeltests und die Messwerte sind in `simulation/engine/README.md` dokumentiert. Die nächsten größeren Schritte sind die Angriffsstrategien. Danach folgen Abwehr, Trainer und Beziehungen.
 - Nach größeren Änderungen eine zufällige HTML-Wiedergabe mit Seed bereitstellen. Gezielte Beispiele gesondert kennzeichnen. Den getesteten Stand auf GitHub sichern und den übertragenen Commit prüfen.
 
 ## 6. Ursprüngliche nächste Schritte (von Florian mit 👍 bestätigt)
